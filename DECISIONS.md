@@ -788,3 +788,8 @@ what was decided and why. Newest stage at the bottom.
      (allowing for the phone tab bar), so cards with hidden overflow, like
      the Match of the Week, can't clip it. It follows its button when the
      page scrolls or resizes, and closes on Escape or a tap elsewhere.
+154. **Vercel Web Analytics:** `@vercel/analytics` (pinned 2.0.1) in the root
+     layout, through `SiteAnalytics`. It drops query strings before sending,
+     so sign-in codes and parameters stay in the browser, and doesn't count
+     /admin. It sets no cookies (Vercel's Hobby plan includes it). The About
+     page says so in one line under "Privacy".

@@ -112,6 +112,13 @@ export default function AboutPage() {
         </dl>
       </Section>
 
+      <Section title="Privacy">
+        <p className="text-sm text-muted-foreground">
+          We count page visits with Vercel Web Analytics to see which pages fans use. It sets no
+          cookies and doesn&apos;t identify you.
+        </p>
+      </Section>
+
       <Section title="Contact">
         {CONTACT_EMAIL ? (
           <p>
