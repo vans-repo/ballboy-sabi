@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Inter } from "next/font/google";
+import { Suspense } from "react";
 
+import { SiteAnalytics } from "@/components/site-analytics";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { BottomTabs, SideNav } from "@/components/site-nav";
@@ -80,6 +82,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
         </div>
         <BottomTabs />
+        <Suspense>
+          <SiteAnalytics />
+        </Suspense>
       </body>
     </html>
   );
