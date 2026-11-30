@@ -26,7 +26,7 @@ export function AdminNav() {
   const path = usePathname();
   return (
     <nav aria-label="Admin" className="-mx-4 mb-5 overflow-x-auto px-4">
-      <ul className="flex gap-1">
+      <ul className="flex gap-1 md:flex-wrap">
         {ITEMS.map((i) => {
           const active = i.href === "/admin" ? path === "/admin" : path.startsWith(i.href);
           return (

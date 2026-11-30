@@ -39,7 +39,7 @@ async function Story({ params }: { params: Promise<{ id: string }> }) {
   return (
     <article className="mx-auto max-w-xl">
       {s.image && <NewsImageFrame src={s.image.url} className="mb-5 aspect-[3/2] rounded-2xl" />}
-      <p className="text-xs font-bold tracking-wide text-ink uppercase">{s.label}</p>
+      <p className="text-xs font-semibold text-ink">{s.label}</p>
       <PageTitle sub={`${s.h.source} · ${formatShortDate(s.h.date)}`}>{s.h.title}</PageTitle>
       <Button asChild size="lg">
         <a href={s.h.url} target="_blank" rel="noopener">

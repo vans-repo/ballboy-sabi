@@ -398,7 +398,7 @@ async function MatchDetail({ id }: { id: string }) {
                   ))}
                 </dl>
                 <p className="mt-2 text-xs text-muted-foreground">
-                  {splitTotal} fans picked this match.
+                  {splitTotal} {splitTotal === 1 ? "fan" : "fans"} picked this match.
                 </p>
               </Card>
             </Section>

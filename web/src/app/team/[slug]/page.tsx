@@ -237,7 +237,7 @@ async function TeamProfile({ slug }: { slug: string }) {
                         {f.position
                           ? `${ordinal(f.position)}${f.group ? ` in ${f.group}` : ""}`
                           : "–"}{" "}
-                        · {f.points ?? 0} pts
+                        · {f.points ?? 0} {f.points === 1 ? "pt" : "pts"}
                       </span>
                     </Link>
                   </li>

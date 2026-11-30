@@ -84,7 +84,7 @@ export default function AboutPage() {
       </Section>
 
       <Section title="Free">
-        <p className="font-medium">{FREE_SHORT}.</p>
+        <p className="font-medium">{FREE_SHORT}</p>
         <p className="mt-2 text-sm text-muted-foreground">
           {SITE_NAME} shows percentages only. There are no prizes and nothing to pay.
         </p>

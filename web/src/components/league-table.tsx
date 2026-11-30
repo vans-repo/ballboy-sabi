@@ -35,8 +35,7 @@ export function ZoneKey() {
   return (
     <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
       <li className="flex items-center gap-1.5">
-        <span className="h-3 w-1 rounded bg-primary" aria-hidden="true" /> Champions (and CAF
-        Champions League)
+        <span className="h-3 w-1 rounded bg-primary" aria-hidden="true" /> Champions
       </li>
       <li className="flex items-center gap-1.5">
         <span className="h-3 w-1 rounded bg-away" aria-hidden="true" /> CAF Champions League

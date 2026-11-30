@@ -27,7 +27,9 @@ import { categorise, categoryLabel, pickFor } from "@/lib/news-category";
 import { getLatestPosts } from "@/lib/substack";
 import { weekNumbers } from "@/lib/week-numbers";
 import { renderTime } from "@/lib/time";
-import { currentMatchday, isUpcoming } from "@/lib/football";
+import { bigMatchTags } from "@/lib/big-match";
+import { currentMatchday, hasResult, isUpcoming, likeliest } from "@/lib/football";
+import type { Match, Prediction, Team } from "@/lib/data";
 import { formatDay, formatShortDate, formatTime, pct } from "@/lib/format";
 import { currentMotw } from "@/lib/motw";
 
@@ -78,7 +80,8 @@ async function HomeContent() {
     .filter((m) => m.id !== motwId && isUpcoming(m, now) && latest[m.id]?.upset_alert)
     .sort((a, b) => Number(latest[b.id].p_away) - Number(latest[a.id].p_away))
     .slice(0, 2);
-  const mini = [...table.slice(0, 5), ...table.slice(-3)];
+  // Top five and bottom three; a short table (eight or fewer) is shown whole, without repeats.
+  const mini = table.length <= 8 ? table : [...table.slice(0, 5), ...table.slice(-3)];
   const open = fixtures.filter((m) => isUpcoming(m, now) && latest[m.id]).map((m) => m.id);
 
   // Beat the Ballboy: the latest matchday with scored picks.
@@ -120,9 +123,7 @@ async function HomeContent() {
             className="relative flex flex-col justify-between gap-3 overflow-hidden rounded-2xl bg-primary p-5 text-primary-foreground"
           >
             <AdirePattern className="opacity-15" />
-            <p className="relative text-xs font-bold tracking-widest uppercase">
-              NPFL {ctx.current.label}
-            </p>
+            <p className="relative text-sm font-semibold">NPFL {ctx.current.label}</p>
             <h1
               id="matchday"
               className="relative font-heading text-6xl leading-[0.88] font-extrabold uppercase md:text-7xl"
@@ -132,8 +133,9 @@ async function HomeContent() {
             <p className="relative text-sm font-semibold">
               {nextKickoff ? (
                 <>
-                  {fixtures.length} matches · first kick-off {formatDay(nextKickoff)},{" "}
-                  {formatTime(nextKickoff)} WAT
+                  {fixtures.length} matches
+                  <br />
+                  First kick-off {formatDay(nextKickoff)}, {formatTime(nextKickoff)} WAT
                   <br />
                   <Countdown to={nextKickoff} prefix="Next picks lock in" />
                 </>
@@ -161,21 +163,34 @@ async function HomeContent() {
           >
             {fixtures.length ? (
               <ul className="grid gap-3">
-                {fixtures.map((m) => (
-                  <li key={m.id}>
-                    <MatchCard
-                      seasonLabel={ctx.current.label}
-                      match={m}
-                      home={ctx.teams.get(m.homeId)!}
-                      away={ctx.teams.get(m.awayId)!}
-                      latest={latest[m.id]}
-                      frozen={frozen[m.id]}
-                      now={now}
-                      pickable
-                      table={table}
-                    />
-                  </li>
-                ))}
+                {fixtures.map((m) => {
+                  const home = ctx.teams.get(m.homeId)!;
+                  const away = ctx.teams.get(m.awayId)!;
+                  // Full cards for the games worth a look; short rows for the rest.
+                  const full =
+                    m.id === motwId ||
+                    !!latest[m.id]?.upset_alert ||
+                    bigMatchTags(home, away, table).length > 0;
+                  return full ? (
+                    <li key={m.id}>
+                      <MatchCard
+                        seasonLabel={ctx.current.label}
+                        match={m}
+                        home={ctx.teams.get(m.homeId)!}
+                        away={ctx.teams.get(m.awayId)!}
+                        latest={latest[m.id]}
+                        frozen={frozen[m.id]}
+                        now={now}
+                        pickable
+                        table={table}
+                      />
+                    </li>
+                  ) : (
+                    <li key={m.id}>
+                      <MatchRow m={m} home={home} away={away} p={latest[m.id]} now={now} />
+                    </li>
+                  );
+                })}
               </ul>
             ) : (
               <Empty>No matches this matchday yet.</Empty>
@@ -329,7 +344,7 @@ async function HomeContent() {
                           />
                         )}
                         <span className="min-w-0">
-                          <span className="block text-[0.7rem] font-bold tracking-wide text-ink uppercase">
+                          <span className="block text-xs font-semibold text-ink">
                             {categoryLabel(cat)}
                           </span>
                           <span className="block font-medium">{h.title}</span>
@@ -396,5 +411,57 @@ function Stat({ label, children }: { label: string; children: React.ReactNode })
       <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className="mt-1 text-sm font-medium">{children}</dd>
     </div>
+  );
+}
+
+const OUTCOME_KEY = { home: "p_home", draw: "p_draw", away: "p_away" } as const;
+
+/** A short fixture row on Home: teams, then the score or the kick-off and the Ballboy's call. */
+function MatchRow({
+  m,
+  home,
+  away,
+  p,
+  now,
+}: {
+  m: Match;
+  home: Team;
+  away: Team;
+  p?: Prediction;
+  now: number;
+}) {
+  const call = p && likeliest(p);
+  return (
+    <Link
+      href={`/match/${m.id}`}
+      className="flex min-h-11 items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3 hover:bg-muted"
+    >
+      <span className="grid min-w-0 gap-1 text-sm">
+        {[home, away].map((t) => (
+          <span key={t.id} className="flex min-w-0 items-center gap-2">
+            <TeamBadge team={t} size="sm" />
+            <span className="truncate font-medium">{t.name}</span>
+          </span>
+        ))}
+      </span>
+      <span className="shrink-0 text-right text-xs text-muted-foreground">
+        {hasResult(m) ? (
+          <span className="figure text-2xl text-foreground">
+            {m.homeGoals}–{m.awayGoals}
+          </span>
+        ) : (
+          <>
+            {formatDay(m.kickoff)}
+            {m.timeConfirmed && `, ${formatTime(m.kickoff)}`}
+            {isUpcoming(m, now) && call && (
+              <span className="mt-1 block text-foreground">
+                {call === "draw" ? "Draw" : (call === "home" ? home : away).name}{" "}
+                <span className="figure text-base text-ink">{pct(p![OUTCOME_KEY[call]])}</span>
+              </span>
+            )}
+          </>
+        )}
+      </span>
+    </Link>
   );
 }
