@@ -16,6 +16,7 @@ import time
 import traceback
 from dataclasses import dataclass, field
 from typing import Any
+from urllib.parse import urljoin
 
 import httpx
 import numpy as np
@@ -147,6 +148,24 @@ def revalidate() -> str:
         return f"failed: {e}"  # pages still refresh on their normal schedule
 
 
+def publish(run_id: str | None) -> str:
+    """Ask the site to make the publish batches now due (cards + captions for
+    approval). Same address as REVALIDATE_URL, path /api/publish/after-run."""
+    url, secret = os.environ.get("REVALIDATE_URL"), os.environ.get("REVALIDATE_SECRET")
+    if not url or not secret:
+        return "skipped (REVALIDATE_URL not set)"
+    try:
+        r = httpx.post(
+            urljoin(url, "/api/publish/after-run"),
+            headers={"Authorization": f"Bearer {secret}"},
+            json={"model_run_id": run_id},
+            timeout=60,
+        )
+        return f"HTTP {r.status_code}"
+    except httpx.HTTPError as e:
+        return f"failed: {e}"  # the next run (or "Make batches now" in admin) picks them up
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -228,6 +247,7 @@ def main() -> int:
             id=f"eq.{run_id}",
         )
         print(f"Done in {summary['duration_seconds']}s. Revalidate: {revalidate()}")
+        print(f"Publish batches: {publish(run_id)}")
         return 0
     except Exception as e:
         traceback.print_exc()

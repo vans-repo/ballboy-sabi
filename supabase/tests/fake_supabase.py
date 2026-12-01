@@ -34,6 +34,7 @@ JWT_SECRET = sys.argv[5] if len(sys.argv) > 5 else ""
 PASSWORDS: dict[str, str] = {}  # email -> password
 REFRESH: dict[str, str] = {}  # refresh token -> user id
 BREVO_SENT: list[dict] = []  # emails received at /brevo/v3/smtp/email (stand-in for api.brevo.com)
+TELEGRAM_CALLS: list[dict] = []  # Bot API calls received at /telegram/bot<token>/<method>
 GITHUB_CALLS: list[dict] = []  # dispatches received at /github/... (stand-in for api.github.com)
 USER_COLS = "id, email, raw_user_meta_data as user_metadata, created_at"
 
@@ -116,6 +117,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.github(path)
         if path.startswith("/brevo/"):
             return self.brevo(path)
+        if path.startswith("/telegram/"):
+            return self.telegram(path)
         if self.headers.get("apikey") not in API_KEYS:
             return self.reply(401, b'{"message":"bad apikey"}')
         length = int(self.headers.get("Content-Length") or 0)
@@ -192,6 +195,19 @@ class Handler(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(length) or b"{}")
         BREVO_SENT.append(body)
         return self.send_json(201, {"messageId": f"<{secrets.token_hex(8)}@e2e>"})
+
+    def telegram(self, path: str) -> None:
+        """Records Telegram Bot API calls; GET /telegram/_calls lists them (token left out)."""
+        if self.command == "GET" and path == "/telegram/_calls":
+            return self.send_json(200, TELEGRAM_CALLS)
+        method = path.rsplit("/", 1)[1]
+        length = int(self.headers.get("Content-Length") or 0)
+        body = json.loads(self.rfile.read(length) or b"{}")
+        TELEGRAM_CALLS.append({"method": method, "body": body})
+        mid = 1000 + len(TELEGRAM_CALLS)
+        if method == "sendMediaGroup":
+            return self.send_json(200, {"ok": True, "result": [{"message_id": mid}]})
+        return self.send_json(200, {"ok": True, "result": {"message_id": mid} if method.startswith("send") else True})
 
     def send_json(self, status: int, data: object) -> None:
         self.reply(status, json.dumps(data, default=str).encode())

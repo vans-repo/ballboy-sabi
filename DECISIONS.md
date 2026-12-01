@@ -867,3 +867,28 @@ what was decided and why. Newest stage at the bottom.
        keeps it for five minutes; links that must change at once add
        `?v=<version>` (a hash of the card's data), and responses carry an
        ETag.
+159. **Approvals before anything is posted (automation step 2):**
+     - **Trigger:** saving a result already starts a model run (Stage 6).
+       After every run (a saved result, "Run now", or the daily 06:00 WAT
+       fallback, which also covers a forgotten matchday), the model calls
+       `/api/publish/after-run` with the same secret as revalidation, so no
+       new GitHub secret is needed. Result entry stays on Admin → Needs
+       results, which already works in a few taps on a phone.
+     - **Batches:** a card goes into one batch only, whatever happens to it.
+       - preview: once the next matchday's first kick-off is under 3 days away;
+       - results: matches played in the last 4 days;
+       - summary: once every match of the matchday is done (or off).
+     - **Captions:** filled from `web/src/config/captions.ts`, never written
+       by AI. They're checked for banned words, and X captions for 280
+       characters and no links. A batch that fails is saved as failed, and
+       the email says why.
+     - **Email links:** signed (HMAC with `APPROVAL_SECRET`), and good only
+       until the batch expires 24 hours later. Opening a link only shows a
+       confirm button, because mail apps open links to scan them. A batch can
+       be decided once: the update only matches a pending batch that hasn't
+       expired, so the first channel wins and later presses say "Already
+       handled".
+     - **Telegram:** on only when `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`
+       are set. The webhook needs a secret derived from `APPROVAL_SECRET` and
+       ignores every chat but the owner's. Edits are replies starting "X:" or
+       "IG:".
