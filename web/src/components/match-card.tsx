@@ -56,11 +56,11 @@ export function MatchCard({
         : [];
 
   return (
-    <article className="rounded-2xl bg-surface p-4">
+    <article className="relative rounded-2xl bg-surface p-4">
       <Link href={`/match/${match.id}`} className="block">
-        <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+        <div className="flex items-center justify-between gap-2 pr-10 text-xs text-muted-foreground">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="figure rounded-md bg-background px-2 py-0.5 text-sm text-foreground uppercase">
+            <span className="rounded-md bg-background px-2 py-0.5 text-xs font-semibold text-foreground">
               {formatDay(match.kickoff)}
               {upcoming && ` · ${formatKickoffTime(match)}`}
             </span>
@@ -72,15 +72,15 @@ export function MatchCard({
                 key={t.label}
                 className={
                   t.kind === "derby"
-                    ? "rounded-md bg-primary px-2 py-0.5 text-[0.7rem] font-extrabold tracking-wide text-primary-foreground uppercase"
-                    : "rounded-md border border-ink px-2 py-0.5 text-[0.7rem] font-extrabold tracking-wide text-foreground uppercase"
+                    ? "rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground"
+                    : "rounded-md border border-ink px-2 py-0.5 text-xs font-semibold text-foreground"
                 }
               >
                 {t.label}
               </span>
             ))}
             {upcoming && latest?.upset_alert && (
-              <span className="rounded-md bg-away px-2 py-0.5 text-[0.7rem] font-extrabold tracking-wide text-[#001F55] uppercase">
+              <span className="rounded-md bg-away px-2 py-0.5 text-xs font-semibold text-[#001F55]">
                 One To Watch 🔥
               </span>
             )}
@@ -134,35 +134,35 @@ export function MatchCard({
           />
         </div>
       )}
-      <div className="mt-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
-        <ShareMenu
-          message={matchShareMessage(match, home.name, away.name, {
-            played,
-            upcoming,
-            locked,
-            when: `${formatKickoff(match)}${match.timeConfirmed ? " WAT" : ""}`,
-            oneToWatch: upcoming && !!latest?.upset_alert,
-          })}
-          path={`/match/${match.id}`}
-          image={`/match/${match.id}/opengraph-image`}
-          imageName={`ballboy-sabi-${home.code}-${away.code}.png`.toLowerCase()}
-          buttonClassName="h-11 bg-transparent px-0 text-ink hover:bg-transparent hover:underline"
-        />
-        {(match.videoUrl || played || locked) && (
-          <a
-            href={match.videoUrl ?? youtubeSearch(home.name, away.name, seasonLabel ?? "")}
-            target="_blank"
-            rel="noopener"
-            className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ink hover:underline"
-          >
-            <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="currentColor">
-              <path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15.1V8.9L15.2 12z" />
-            </svg>
-            {match.videoUrl && match.videoLabel ? VIDEO_LABEL[match.videoLabel] : "Find on YouTube"}
-            <span aria-hidden="true">↗</span>
-          </a>
-        )}
-      </div>
+      {(match.videoUrl || played || locked) && (
+        <a
+          href={match.videoUrl ?? youtubeSearch(home.name, away.name, seasonLabel ?? "")}
+          target="_blank"
+          rel="noopener"
+          className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ink hover:underline"
+        >
+          <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="currentColor">
+            <path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15.1V8.9L15.2 12z" />
+          </svg>
+          {match.videoUrl && match.videoLabel ? VIDEO_LABEL[match.videoLabel] : "Find on YouTube"}
+          <span aria-hidden="true">↗</span>
+        </a>
+      )}
+      <ShareMenu
+        message={matchShareMessage(match, home.name, away.name, {
+          played,
+          upcoming,
+          locked,
+          when: `${formatKickoff(match)}${match.timeConfirmed ? " WAT" : ""}`,
+          oneToWatch: upcoming && !!latest?.upset_alert,
+        })}
+        path={`/match/${match.id}`}
+        image={`/match/${match.id}/opengraph-image`}
+        imageName={`ballboy-sabi-${home.code}-${away.code}.png`.toLowerCase()}
+        label=""
+        className="absolute top-2 right-2"
+        buttonClassName="w-11 justify-center bg-transparent px-0 text-muted-foreground hover:bg-muted hover:text-foreground"
+      />
     </article>
   );
 }

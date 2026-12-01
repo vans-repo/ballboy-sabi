@@ -142,6 +142,7 @@ export function ShareMenu({
       <button
         type="button"
         aria-haspopup="menu"
+        aria-label={label ? undefined : "Share"}
         aria-expanded={open}
         aria-controls={menuId}
         ref={button}
@@ -155,7 +156,8 @@ export function ShareMenu({
           buttonClassName,
         )}
       >
-        <ShareIcon /> {label}
+        <ShareIcon />
+        {label}
       </button>
       {open &&
         createPortal(
@@ -212,7 +214,15 @@ export function ShareMenu({
           </div>,
           document.body,
         )}
-      <p role="status" className="mt-1 text-xs text-muted-foreground empty:hidden">
+      <p
+        role="status"
+        className={cn(
+          "mt-1 text-xs text-muted-foreground empty:hidden",
+          // An icon-only button sits in a card corner: the note hangs below it, right-aligned.
+          !label &&
+            "absolute top-full right-0 z-10 w-56 rounded-lg bg-surface p-2 text-right shadow",
+        )}
+      >
         {note}
       </p>
     </div>

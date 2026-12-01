@@ -153,7 +153,7 @@ async function Me() {
                         </span>
                         <span className="figure shrink-0 text-xl">
                           {pts !== null
-                            ? `${pts} pts`
+                            ? `${pts} ${pts === 1 ? "pt" : "pts"}`
                             : m.status === "abandoned" || m.status === "cancelled"
                               ? "Void"
                               : "–"}

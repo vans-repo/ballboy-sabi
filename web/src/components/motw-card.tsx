@@ -101,11 +101,11 @@ export function MotwCard({ w }: { w: Motw }) {
           <div className="relative">
             <TeamCodes home={w.home} away={w.away} />
             <p className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-              <span className="rounded-md bg-background/90 px-2 py-1 text-xs font-extrabold tracking-wide uppercase">
+              <span className="rounded-md bg-background/90 px-2 py-1 text-xs font-semibold">
                 Match of the Week
               </span>
               {w.label && (
-                <span className="rounded-md bg-away px-2 py-1 text-xs font-extrabold tracking-wide text-[#001F55] uppercase">
+                <span className="rounded-md bg-away px-2 py-1 text-xs font-semibold text-[#001F55]">
                   {LABEL[w.label]}
                 </span>
               )}

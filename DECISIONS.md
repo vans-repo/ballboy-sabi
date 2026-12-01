@@ -793,3 +793,13 @@ what was decided and why. Newest stage at the bottom.
      so sign-in codes and parameters stay in the browser, and doesn't count
      /admin. It sets no cookies (Vercel's Hobby plan includes it). The About
      page says so in one line under "Privacy".
+155. **Design polish (unslop pass):**
+     - **Text fixes:** "1 pt" / "1 fan" grammar.
+     - **Sharing:** a small share icon in each match card's corner instead of a "Share…" row.
+     - **Small labels:** date chips, tags, "Match of the Week" and the news category in normal case, without wide letter spacing. The big condensed headings stay in capitals.
+     - **Matchday card:** the matches, the first kick-off and the countdown each get their own line.
+     - **Table legend:** "Champions" no longer repeats "Champions League".
+     - **Footer:** its page links are hidden on phones, where the bottom tabs already show them. Short lines lose their trailing full stops.
+     - **Home fixtures:** full cards only for the Match of the Week, Ones To Watch and big matches (derbies and table clashes). The rest are short rows: the teams, then the score or the kick-off and the Ballboy's most likely result.
+     - **Admin:** the tabs wrap on desktop.
+     - **Home mini-table:** shows a short league whole, without repeats.

@@ -100,7 +100,7 @@ export function PickButtons({
                   chosen ? "text-primary-foreground" : "text-muted-foreground",
                 )}
               >
-                {pickPoints(target.probs[o])} pts
+                {pickPoints(target.probs[o])} {pickPoints(target.probs[o]) === 1 ? "pt" : "pts"}
               </span>
             </button>
           );

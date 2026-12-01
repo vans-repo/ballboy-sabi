@@ -34,7 +34,7 @@ export function SiteFooter() {
     <footer className="mt-10 border-t">
       <div className="mx-auto grid max-w-6xl gap-2 px-4 py-4 text-sm md:px-8">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
-          <nav aria-label="Footer">
+          <nav aria-label="Footer" className="hidden md:block">
             <ul className="flex flex-wrap gap-x-4">
               {NAV.map((n) => (
                 <li key={n.href}>
@@ -65,10 +65,10 @@ export function SiteFooter() {
         </div>
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
           <Logo className="h-3 w-auto text-ink" title={BRAND} />
-          <span>© {BRAND}.</span>
-          <span>{FREE_SHORT}.</span>
+          <span>© {BRAND}</span>
+          <span>{FREE_SHORT}</span>
           <span>{NOT_AFFILIATED_LINE} Club names and crests belong to their clubs.</span>
-          <span>Times are WAT.</span>
+          <span>Times are WAT</span>
         </p>
       </div>
     </footer>
