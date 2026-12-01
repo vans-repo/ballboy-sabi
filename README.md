@@ -163,5 +163,25 @@ long random string (32 or more characters) and keep a copy:
 - [ ] Run `supabase/migrations/20261125000100_match_videos.sql` in the SQL Editor
   before merging.
 
+### Match cards (December 2026)
+
+Card images for X and Instagram, at `/api/cards/<preview|result>/<matchId>`
+and `/api/cards/matchday-summary/<matchdayId>`, each with `?format=x`
+(1600×900) or `?format=ig` (1080×1350). Check them all on a phone at
+**Admin → Match cards**.
+
+The faint club logos behind each half come from `web/public/cards/logos/`,
+made by `npm run cards:logos` (in `web/`). **Re-run it, then commit
+`web/public/cards/logos/`, when:**
+
+- you add white logos to `web/assets/logos-white/` (see the README there);
+- a club's main or second colour changes in Admin → Teams;
+- a club joins the league.
+
+It needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (the
+public ones from `.env.local`). Until a club has a white logo, its cards use
+a one-colour copy of its small crest behind the half and the colour crest in
+front. "Hide all crests" also removes the logos from the cards.
+
 Free tiers only: Vercel Hobby (non-commercial, so ads and sponsors stay
 off), Supabase Free, GitHub Actions free minutes, Brevo Free (300 emails a day).

@@ -474,6 +474,71 @@ try {
     "Result card links to the highlights",
     (await watch.first().getAttribute("href")) === "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
   );
+  // --- 6. Match cards: every type in both sizes, and the admin preview --------
+  const size = (buf) => [buf.readUInt32BE(16), buf.readUInt32BE(20)];
+  const upcomingId =
+    sql(`select m.id from public.matches m join public.matchdays d on d.id = m.matchday_id
+    where d.number = ${md} order by m.kickoff_at limit 1`);
+  const getCard = async (path) => {
+    const r = await fetch(`${BASE}/api/cards/${path}`);
+    return { r, buf: Buffer.from(await r.arrayBuffer()) };
+  };
+  for (const [f, w, h] of [
+    ["x", 1600, 900],
+    ["ig", 1080, 1350],
+  ]) {
+    const { r, buf } = await getCard(`preview/${upcomingId}?format=${f}`);
+    check(
+      `Preview card (${f}) is a ${w}×${h} PNG, cached, with an ETag`,
+      r.status === 200 &&
+        r.headers.get("content-type") === "image/png" &&
+        size(buf).join("x") === `${w}x${h}` &&
+        /s-maxage=\d+/.test(r.headers.get("cache-control") ?? "") &&
+        !!r.headers.get("etag"),
+      `${r.status} ${size(buf)} ${r.headers.get("cache-control")}`,
+    );
+  }
+  check(
+    "No result card before the match is played",
+    (await getCard(`result/${upcomingId}?format=x`)).r.status === 404,
+  );
+  check("Unknown card type is a 404", (await getCard(`banker/${upcomingId}`)).r.status === 404);
+  // Play the match with a prediction frozen before kick-off: result + summary cards.
+  // Its prediction was made before kick-off, so it counts as frozen.
+  sql(
+    `update public.matches set status = 'played', home_goals = 2, away_goals = 1 where id = '${upcomingId}'`,
+  );
+  await revalidate(["matches", "predictions", "picks"]);
+  const mdId = sql(`select matchday_id from public.matches where id = '${upcomingId}'`);
+  for (const path of [`result/${upcomingId}?format=ig`, `matchday-summary/${mdId}?format=x`]) {
+    const { r } = await getCard(path);
+    check(
+      `${path.split("/")[0]} card renders once there's a result`,
+      r.status === 200,
+      String(r.status),
+    );
+  }
+  await page.goto(`${BASE}/admin/cards`);
+  const imgs = page.locator('img[src^="/api/cards/"]');
+  await imgs.first().waitFor();
+  const srcs = await imgs.evaluateAll((els) => els.map((e) => e.getAttribute("src")));
+  check(
+    "Admin: Match cards shows every card in both sizes, with ?v= versions",
+    srcs.length >= 4 && srcs.every((s) => /format=(x|ig)&v=[0-9a-f]{10}$/.test(s)),
+    srcs.join(" "),
+  );
+  const anon = await fetch(`${BASE}/admin/cards`, { redirect: "manual" });
+  check("Admin: Match cards needs an admin", anon.status !== 200, String(anon.status));
+  const cardSource = (await import("node:fs")).readFileSync(
+    new URL("../src/lib/match-cards.tsx", import.meta.url),
+    "utf8",
+  );
+  check(
+    "Card text has no betting words",
+    !/\b(odds|bet|betting|stake|banker|sure win|tips|accumulator|acca|booking code|slip)\b/i.test(
+      cardSource.replace(/\/\/.*|\/\*[\s\S]*?\*\//g, ""),
+    ),
+  );
 } catch (e) {
   check("no unexpected errors", false, e.message);
 } finally {

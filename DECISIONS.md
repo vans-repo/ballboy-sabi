@@ -838,3 +838,32 @@ what was decided and why. Newest stage at the bottom.
      - **"Other matches" removed:** the Home side section listing the Ones
        To Watch is gone. Those matches keep their "One To Watch" tag on
        their cards.
+158. **Match cards (automation step 1):** preview, result and matchday-summary
+     images in X (1600×900) and Instagram (1080×1350) sizes, from
+     `/api/cards/...`, checked at Admin → Match cards.
+     - **Crests on share images, now:** the owner asked for club logos on
+       these cards, which replaces 124's "never on share images" for them.
+       The "Hide all crests" switch still removes them.
+     - **Halves:** a dark shade of the club's colour (at most 60% of its
+       brightness), darkened until white text passes 4.5:1 on the darkest
+       point it can sit on: the half with the 18% logo and 5% kit texture
+       laid over it. Checked for every pairing of the clubs' real colours
+       (`scripts/check-card-colours.mts`): the worst is 4.58:1.
+     - **Clash rule:** same threshold as the bands (redmean distance under
+       120 on the clubs' own colours). Too close: the away half uses its
+       second colour. Still too close: navy. With today's colours navy is
+       never needed. Example: Enyimba (blue) v Barau (blue), Barau goes to
+       its second colour, white, shown as a dark grey.
+     - **Logos:** `npm run cards:logos` (sharp) tints each logo in the
+       club's colours. Until white logos arrive, a one-colour engraving of
+       the small crest is used behind the halves and the colour crest in
+       front ("build now, swap later"). Crest copies are stored at 480 px
+       (the folder is about 2 MB); white logos at 1200 px.
+     - **Result cards** judge the prediction frozen at kick-off, as the
+       weekly recap does. "Most likely" shows the likeliest score that fits
+       the likeliest result.
+     - **Caching:** data comes from the site's tagged caches, so a saved
+       result or model run changes the card at once on the server. The CDN
+       keeps it for five minutes; links that must change at once add
+       `?v=<version>` (a hash of the card's data), and responses carry an
+       ETag.

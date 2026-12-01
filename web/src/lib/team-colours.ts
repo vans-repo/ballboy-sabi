@@ -58,3 +58,78 @@ export function teamBands(home: TeamColours, away: TeamColours): { home: Band; a
     : { bg: away.primary_colour, fg: readableOn(away.primary_colour, away.secondary_colour) };
   return { home: h, away: a };
 }
+
+/*
+ * Match cards: each half is a dark shade of a club colour with white text.
+ * The shade is checked against the worst case the text can sit on: the half
+ * with the faint logo (18%) and kit texture (5%) laid over it.
+ */
+export const CARD_NAVY = "#001F55";
+export const LOGO_OPACITY = 0.18;
+const TEXTURE_OPACITY = 0.05;
+
+const hex = (c: number[]) =>
+  `#${c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
+/** `a` with `b` laid over it at opacity `t`. */
+const mix = (a: string, b: string, t: number) => {
+  const [x, y] = [rgb(a), rgb(b)];
+  return hex(x.map((v, i) => v + (y[i] - v) * t));
+};
+
+/** The darkest point under the text, for the contrast check. */
+function underText(bg: string, logo: string) {
+  return mix(mix(bg, logo, LOGO_OPACITY), WHITE, TEXTURE_OPACITY);
+}
+
+/** A dark shade of `colour` (at most 60% of its brightness) where white text passes MIN_CONTRAST. */
+export function darkShade(colour: string, logo: string): string {
+  for (let f = 0.6; f > 0; f -= 0.05) {
+    const shade = hex(rgb(colour).map((v) => v * f));
+    if (contrast(WHITE, underText(shade, logo)) >= MIN_CONTRAST) return shade;
+  }
+  return "#000000";
+}
+
+export type CardHalf = {
+  /** Background of the half. */
+  bg: string;
+  /** Which tinted logo file sits behind it: the colour the half doesn't use. */
+  logo: "primary" | "secondary";
+  /** Why the away half changed colour, for the admin preview. */
+  clash: null | "secondary" | "navy";
+};
+
+/**
+ * The two halves of a match card. Clash rule, on the clubs' own colours with
+ * the same CLASH_DISTANCE (120, redmean) as the bands elsewhere:
+ *  1. home and away main colours too close → away uses its second colour;
+ *  2. that is too close to the home colour as well → away uses navy.
+ */
+export function cardHalves(
+  home: TeamColours,
+  away: TeamColours,
+): { home: CardHalf; away: CardHalf } {
+  const h = home.primary_colour;
+  const half = (
+    colour: string,
+    logoColour: string,
+    logo: CardHalf["logo"],
+    clash: CardHalf["clash"],
+  ) => ({
+    bg: darkShade(colour, logoColour),
+    logo,
+    clash,
+  });
+  let a: CardHalf;
+  if (colourDistance(h, away.primary_colour) >= CLASH_DISTANCE)
+    a = half(away.primary_colour, away.secondary_colour, "secondary", null);
+  else if (colourDistance(h, away.secondary_colour) >= CLASH_DISTANCE)
+    a = half(away.secondary_colour, away.primary_colour, "primary", "secondary");
+  // shortcut: navy isn't checked against a navy home side; no club's main colour is navy today.
+  else a = { bg: CARD_NAVY, logo: "secondary", clash: "navy" };
+  return { home: half(h, home.secondary_colour, "secondary", null), away: a };
+}
+
+/** White text on the darkest point of a half: the contrast the cards promise. */
+export const cardTextContrast = (half: CardHalf, logoColour: string) =>
+  contrast(WHITE, underText(half.bg, logoColour));
