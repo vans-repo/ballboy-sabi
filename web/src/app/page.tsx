@@ -10,7 +10,6 @@ import { MotwCard } from "@/components/motw-card";
 import { MyPicks } from "@/components/picks/my-picks";
 import { MyPoints, PickProgress } from "@/components/picks/progress";
 import { Empty, Section } from "@/components/section";
-import { TeamBadge } from "@/components/team-badge";
 import { SUBSTACK_URL } from "@/config/site";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import {
@@ -27,9 +26,7 @@ import { categorise, categoryLabel, pickFor } from "@/lib/news-category";
 import { getLatestPosts } from "@/lib/substack";
 import { weekNumbers } from "@/lib/week-numbers";
 import { renderTime } from "@/lib/time";
-import { bigMatchTags } from "@/lib/big-match";
-import { currentMatchday, hasResult, isUpcoming, likeliest } from "@/lib/football";
-import type { Match, Prediction, Team } from "@/lib/data";
+import { currentMatchday, isUpcoming } from "@/lib/football";
 import { formatDay, formatShortDate, formatTime, pct } from "@/lib/format";
 import { currentMotw } from "@/lib/motw";
 
@@ -75,11 +72,6 @@ async function HomeContent() {
     .filter((m) => isUpcoming(m, now))
     .map((m) => m.kickoff)
     .sort()[0];
-  const motwId = motw.kind === "match" ? motw.match.id : null;
-  const upsets = fixtures
-    .filter((m) => m.id !== motwId && isUpcoming(m, now) && latest[m.id]?.upset_alert)
-    .sort((a, b) => Number(latest[b.id].p_away) - Number(latest[a.id].p_away))
-    .slice(0, 2);
   // Top five and bottom three; a short table (eight or fewer) is shown whole, without repeats.
   const mini = table.length <= 8 ? table : [...table.slice(0, 5), ...table.slice(-3)];
   const open = fixtures.filter((m) => isUpcoming(m, now) && latest[m.id]).map((m) => m.id);
@@ -163,34 +155,21 @@ async function HomeContent() {
           >
             {fixtures.length ? (
               <ul className="grid gap-3">
-                {fixtures.map((m) => {
-                  const home = ctx.teams.get(m.homeId)!;
-                  const away = ctx.teams.get(m.awayId)!;
-                  // Full cards for the games worth a look; short rows for the rest.
-                  const full =
-                    m.id === motwId ||
-                    !!latest[m.id]?.upset_alert ||
-                    bigMatchTags(home, away, table).length > 0;
-                  return full ? (
-                    <li key={m.id}>
-                      <MatchCard
-                        seasonLabel={ctx.current.label}
-                        match={m}
-                        home={ctx.teams.get(m.homeId)!}
-                        away={ctx.teams.get(m.awayId)!}
-                        latest={latest[m.id]}
-                        frozen={frozen[m.id]}
-                        now={now}
-                        pickable
-                        table={table}
-                      />
-                    </li>
-                  ) : (
-                    <li key={m.id}>
-                      <MatchRow m={m} home={home} away={away} p={latest[m.id]} now={now} />
-                    </li>
-                  );
-                })}
+                {fixtures.map((m) => (
+                  <li key={m.id}>
+                    <MatchCard
+                      seasonLabel={ctx.current.label}
+                      match={m}
+                      home={ctx.teams.get(m.homeId)!}
+                      away={ctx.teams.get(m.awayId)!}
+                      latest={latest[m.id]}
+                      frozen={frozen[m.id]}
+                      now={now}
+                      pickable
+                      table={table}
+                    />
+                  </li>
+                ))}
               </ul>
             ) : (
               <Empty>No matches this matchday yet.</Empty>
@@ -199,39 +178,6 @@ async function HomeContent() {
         </div>
 
         <div>
-          <Section title={motwId ? "Other matches" : "Ones To Watch 🔥"}>
-            {upsets.length ? (
-              <ul className="grid gap-3">
-                {upsets.map((m) => {
-                  const home = ctx.teams.get(m.homeId)!;
-                  const away = ctx.teams.get(m.awayId)!;
-                  const p = latest[m.id];
-                  return (
-                    <li key={m.id}>
-                      <Link
-                        href={`/match/${m.id}`}
-                        className="block rounded-xl border border-away/50 bg-surface p-4 hover:border-away"
-                      >
-                        <p className="flex items-center gap-2 font-medium">
-                          <TeamBadge team={away} size="sm" />
-                          {away.name} at {home.name}
-                        </p>
-                        <p className="mt-2">
-                          <span className="figure text-3xl text-away">{pct(p.p_away)}</span>{" "}
-                          <span className="text-sm text-muted-foreground">
-                            chance of an away win
-                          </span>
-                        </p>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <Empty>{motwId ? "No others this matchday." : "None this matchday."}</Empty>
-            )}
-          </Section>
-
           <Section title="Beat the Ballboy">
             {strip ? (
               <Link
@@ -411,57 +357,5 @@ function Stat({ label, children }: { label: string; children: React.ReactNode })
       <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className="mt-1 text-sm font-medium">{children}</dd>
     </div>
-  );
-}
-
-const OUTCOME_KEY = { home: "p_home", draw: "p_draw", away: "p_away" } as const;
-
-/** A short fixture row on Home: teams, then the score or the kick-off and the Ballboy's call. */
-function MatchRow({
-  m,
-  home,
-  away,
-  p,
-  now,
-}: {
-  m: Match;
-  home: Team;
-  away: Team;
-  p?: Prediction;
-  now: number;
-}) {
-  const call = p && likeliest(p);
-  return (
-    <Link
-      href={`/match/${m.id}`}
-      className="flex min-h-11 items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3 hover:bg-muted"
-    >
-      <span className="grid min-w-0 gap-1 text-sm">
-        {[home, away].map((t) => (
-          <span key={t.id} className="flex min-w-0 items-center gap-2">
-            <TeamBadge team={t} size="sm" />
-            <span className="truncate font-medium">{t.name}</span>
-          </span>
-        ))}
-      </span>
-      <span className="shrink-0 text-right text-xs text-muted-foreground">
-        {hasResult(m) ? (
-          <span className="figure text-2xl text-foreground">
-            {m.homeGoals}–{m.awayGoals}
-          </span>
-        ) : (
-          <>
-            {formatDay(m.kickoff)}
-            {m.timeConfirmed && `, ${formatTime(m.kickoff)}`}
-            {isUpcoming(m, now) && call && (
-              <span className="mt-1 block text-foreground">
-                {call === "draw" ? "Draw" : (call === "home" ? home : away).name}{" "}
-                <span className="figure text-base text-ink">{pct(p![OUTCOME_KEY[call]])}</span>
-              </span>
-            )}
-          </>
-        )}
-      </span>
-    </Link>
   );
 }

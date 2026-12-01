@@ -70,6 +70,7 @@ function Codes({
   away: Team;
 }) {
   const bands = teamBands(home, away);
+  const vs = Math.round(font * 0.38);
   const texture = (team: Team, fg: string) => kitTexture(KIT_PATTERNS[team.slug], fg, w / 400);
   const band = (team: Team, b: { bg: string; fg: string }, first: boolean) => (
     <div
@@ -77,6 +78,8 @@ function Codes({
         display: "flex",
         flex: 1,
         padding: pad,
+        // Side by side, keep the codes clear of the VS badge at the seam.
+        ...(stack ? {} : first ? { paddingRight: pad + vs / 2 } : { paddingLeft: pad + vs / 2 }),
         backgroundColor: b.bg,
         // The image renderer chokes on an undefined backgroundImage: only set it for a real texture.
         ...(texture(team, b.fg) ? { backgroundImage: texture(team, b.fg) } : {}),
@@ -100,9 +103,37 @@ function Codes({
     </div>
   );
   return (
-    <div style={{ display: "flex", flexDirection: stack ? "column" : "row", width: w, height: h }}>
+    <div
+      style={{
+        display: "flex",
+        position: "relative",
+        flexDirection: stack ? "column" : "row",
+        width: w,
+        height: h,
+      }}
+    >
       {band(home, bands.home, true)}
       {band(away, bands.away, false)}
+      <div
+        style={{
+          position: "absolute",
+          top: h / 2 - vs / 2,
+          left: w / 2 - vs / 2,
+          width: vs,
+          height: vs,
+          borderRadius: vs,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "#0A1730",
+          border: `${Math.round(vs / 18)}px solid #FFFFFF`,
+          color: "#FFFFFF",
+          fontSize: Math.round(vs * 0.4),
+          fontWeight: 700,
+        }}
+      >
+        VS
+      </div>
     </div>
   );
 }

@@ -76,7 +76,10 @@ export function TeamCodes({
     <div
       className={cn(
         "relative flex flex-1 overflow-hidden px-3",
-        align === "bottom" ? "items-end justify-end pb-4" : "items-start justify-start pt-4",
+        // Clear of the VS badge at the seam.
+        align === "bottom"
+          ? "items-end justify-end pr-8 pb-4"
+          : "items-start justify-start pt-4 pl-8",
       )}
       style={{
         backgroundColor: band.bg,
@@ -95,6 +98,9 @@ export function TeamCodes({
     <div className={cn("relative flex h-44 overflow-hidden", className)} aria-hidden="true">
       {side(home, bands.home, "bottom")}
       {side(away, bands.away, "top")}
+      <span className="absolute top-1/2 left-1/2 grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[#0A1730] font-heading text-sm font-bold text-white ring-2 ring-white">
+        VS
+      </span>
     </div>
   );
 }
