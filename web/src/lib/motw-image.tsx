@@ -9,6 +9,7 @@ import { formatDay, formatKickoffTime } from "@/lib/format";
 import type { Team } from "@/lib/data";
 import type { Motw } from "@/lib/motw";
 import { AWAY, GOLD, GREY, NAVY, ogFonts, SURFACE } from "@/lib/og";
+import { KIT_PATTERNS, kitTexture } from "@/config/kits";
 import { teamBands } from "@/lib/team-colours";
 
 /*
@@ -45,80 +46,63 @@ function Brand({ scale }: { scale: number }) {
   );
 }
 
-const OUTLINE = [
-  [-1, -1],
-  [0, -1],
-  [1, -1],
-  [-1, 0],
-  [1, 0],
-  [-1, 1],
-  [0, 1],
-  [1, 1],
-] as const;
-
 /** Two team-colour bands with the codes overlapping, the away code in outline. */
+/**
+ * The two team bands with their codes, as on the match header: each code
+ * stays inside its own band in a colour that contrasts with it, over a faint
+ * kit texture. `stack` puts the bands above each other (narrow images).
+ */
 function Codes({
   w,
   h,
   font,
-  shift,
+  pad,
+  stack = false,
   home,
   away,
 }: {
   w: number;
   h: number;
   font: number;
-  shift: number;
+  pad: number;
+  stack?: boolean;
   home: Team;
   away: Team;
 }) {
   const bands = teamBands(home, away);
-  const [homeCode, awayCode] = [home.code, away.code];
-  const code = {
-    display: "flex",
-    fontSize: font,
-    fontWeight: 800,
-    lineHeight: 0.8,
-    letterSpacing: -font * 0.025,
-  } as const;
-  const stroke = Math.max(3, Math.round(font / 60));
-  return (
-    <div style={{ display: "flex", position: "relative", width: w, height: h }}>
-      <div style={{ display: "flex", flex: 1, background: bands.home.bg }} />
-      <div style={{ display: "flex", flex: 1, background: bands.away.bg }} />
+  const texture = (team: Team, fg: string) => kitTexture(KIT_PATTERNS[team.slug], fg, w / 400);
+  const band = (team: Team, b: { bg: string; fg: string }, first: boolean) => (
+    <div
+      style={{
+        display: "flex",
+        flex: 1,
+        padding: pad,
+        backgroundColor: b.bg,
+        // The image renderer chokes on an undefined backgroundImage: only set it for a real texture.
+        ...(texture(team, b.fg) ? { backgroundImage: texture(team, b.fg) } : {}),
+        // First band: code at its bottom-right corner; second: top-left. A staggered pair.
+        alignItems: stack ? "center" : first ? "flex-end" : "flex-start",
+        justifyContent: first ? "flex-end" : "flex-start",
+      }}
+    >
       <div
         style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: w,
-          height: h,
           display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
+          fontSize: font,
+          fontWeight: 800,
+          lineHeight: 0.8,
+          letterSpacing: -font * 0.025,
+          color: b.fg,
         }}
       >
-        <div style={{ ...code, color: bands.home.fg, marginLeft: -shift * 2 }}>{homeCode}</div>
-        {/* The image renderer has no text outline: stack white copies behind a band-coloured fill. */}
-        <div style={{ display: "flex", position: "relative", marginLeft: shift * 2 }}>
-          {OUTLINE.map(([dx, dy]) => (
-            <div
-              key={`${dx},${dy}`}
-              style={{
-                ...code,
-                position: "absolute",
-                top: dy * stroke,
-                left: dx * stroke,
-                color: bands.away.fg,
-              }}
-            >
-              {awayCode}
-            </div>
-          ))}
-          <div style={{ ...code, color: bands.away.bg }}>{awayCode}</div>
-        </div>
+        {team.code}
       </div>
+    </div>
+  );
+  return (
+    <div style={{ display: "flex", flexDirection: stack ? "column" : "row", width: w, height: h }}>
+      {band(home, bands.home, true)}
+      {band(away, bands.away, false)}
     </div>
   );
 }
@@ -254,7 +238,7 @@ function Poster({ w }: { w: Motw }) {
       {w.kind === "match" && (
         <div style={{ display: "flex", flexDirection: "column", alignItems: "stretch" }}>
           <div style={{ display: "flex", position: "relative" }}>
-            <Codes w={1080} h={430} font={270} shift={55} home={w.home} away={w.away} />
+            <Codes w={1080} h={430} font={240} pad={44} home={w.home} away={w.away} />
             {labelText(w) && (
               <div style={{ display: "flex", position: "absolute", top: -30, right: pad }}>
                 <Pill text={labelText(w)!} size={40} />
@@ -419,7 +403,7 @@ function Card({ w }: { w: Motw }) {
   return (
     <div style={{ ...frame, flexDirection: "row" }}>
       {w.kind === "match" ? (
-        <Codes w={560} h={630} font={220} shift={30} home={w.home} away={w.away} />
+        <Codes w={560} h={630} font={200} pad={40} stack home={w.home} away={w.away} />
       ) : (
         <div
           style={{
