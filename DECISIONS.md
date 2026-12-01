@@ -818,3 +818,23 @@ what was decided and why. Newest stage at the bottom.
      - **Kit textures:** a faint (about 5%) texture of the club's home-kit
        design: stripes, pinstripes, hoops, sash, halves or checks, set per
        club in `web/src/config/kits.ts`. Clubs not listed are plain.
+157. **VS badge, kit textures, uniform Home fixtures:**
+     - **VS badge:** a small navy "VS" disc with a white ring sits on the
+       seam between the two team bands. It appears on the match header, the
+       Match of the Week card, the poster and the X card. Codes keep clear
+       of it.
+     - **Kit textures:** set from the 2026/27 home kits (NPFL News round-up):
+       - Abia Warriors and Sporting Lagos: checks
+       - Barau: pinstripes
+       - Enyimba: hoops
+       - Kwara United, Nasarawa United and Rivers United: stripes
+       - Warri Wolves: sash
+       
+       Plain kits, and prints that don't reduce to a pattern (Doma United,
+       Inter Lagos, Katsina United), stay plain.
+     - **Home fixtures:** every fixture is a full card again, replacing 155's
+       short rows. The owner found the mix of full and short cards
+       inconsistent.
+     - **"Other matches" removed:** the Home side section listing the Ones
+       To Watch is gone. Those matches keep their "One To Watch" tag on
+       their cards.

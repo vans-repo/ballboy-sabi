@@ -6,7 +6,18 @@
 export type KitPattern =
   "plain" | "stripes" | "pinstripes" | "hoops" | "sash" | "halves" | "checks";
 
-export const KIT_PATTERNS: Record<string, KitPattern> = {};
+// From the 2026/27 home kits (NPFL News kit round-up, December 2026). Plain
+// kits, and busy prints that don't reduce to one of the patterns, are left out.
+export const KIT_PATTERNS: Record<string, KitPattern> = {
+  "abia-warriors": "checks", // red geometric print
+  barau: "pinstripes",
+  enyimba: "hoops", // blue and white hoops
+  "kwara-united": "stripes", // green stripes on yellow
+  "nasarawa-united": "stripes", // green brush stripes on white
+  "rivers-united": "stripes", // white wave stripes on blue
+  "sporting-lagos": "checks", // blue block print
+  "warri-wolves": "sash", // blue diagonal sash on yellow
+};
 
 /**
  * CSS background-image for a kit texture in `colour` (#rrggbb), at very low
