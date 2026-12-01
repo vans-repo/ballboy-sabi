@@ -549,6 +549,63 @@ export type Database = {
           },
         ];
       };
+      publish_batches: {
+        Row: {
+          caption_ig: string;
+          caption_x: string;
+          cards: Json;
+          created_at: string;
+          decided_at: string | null;
+          decided_via: string | null;
+          expires_at: string;
+          failure: string | null;
+          id: string;
+          kind: string;
+          matchday_id: string | null;
+          model_run_id: string | null;
+          notify_errors: string | null;
+          status: string;
+          telegram_message_ids: number[];
+          updated_at: string;
+        };
+        Insert: {
+          caption_ig: string;
+          caption_x: string;
+          cards: Json;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_via?: string | null;
+          expires_at?: string;
+          failure?: string | null;
+          id?: string;
+          kind: string;
+          matchday_id?: string | null;
+          model_run_id?: string | null;
+          notify_errors?: string | null;
+          status?: string;
+          telegram_message_ids?: number[];
+          updated_at?: string;
+        };
+        Update: {
+          caption_ig?: string;
+          caption_x?: string;
+          cards?: Json;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_via?: string | null;
+          expires_at?: string;
+          failure?: string | null;
+          id?: string;
+          kind?: string;
+          matchday_id?: string | null;
+          model_run_id?: string | null;
+          notify_errors?: string | null;
+          status?: string;
+          telegram_message_ids?: number[];
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           banned: boolean;

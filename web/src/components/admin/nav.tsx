@@ -20,6 +20,7 @@ const ITEMS = [
   { href: "/admin/news", label: "News" },
   { href: "/admin/images", label: "Images" },
   { href: "/admin/cards", label: "Match cards" },
+  { href: "/admin/batches", label: "Approvals" },
   { href: "/admin/audit", label: "Audit log" },
 ];
 

@@ -621,3 +621,62 @@ export async function setMatchVideo(input: {
   refreshPublicPages();
   return { message: clear ? "Video removed." : "Video saved." };
 }
+
+// ---------------------------------------------------------------------------
+// Publish batches (automation step 2): edit, approve, reject
+// ---------------------------------------------------------------------------
+const decidedText = (r: { ok: boolean; reason?: string }) =>
+  r.reason === "expired" ? "This batch has expired." : "This batch was already handled.";
+
+/** Save edited captions; with `approve`, approve the batch too. */
+export async function saveBatch(
+  id: string,
+  captionX: string,
+  captionIg: string,
+  approve: boolean,
+): Promise<ActionResult> {
+  await admin();
+  const { captionProblem, decide, saveCaptions } = await import("@/lib/publish/batches");
+  const [x, ig] = [captionX.trim(), captionIg.trim()];
+  if (approve) {
+    const problem = captionProblem(x, ig);
+    if (problem) return { error: problem };
+    const r = await decide(id, "approve", "admin", { caption_x: x, caption_ig: ig });
+    return r.ok ? { message: "Approved. Nothing is posted yet." } : { error: decidedText(r) };
+  }
+  const error = await saveCaptions(id, x, ig);
+  return error ? { error } : { message: "Captions saved." };
+}
+
+export async function rejectBatch(id: string): Promise<ActionResult> {
+  await admin();
+  const { decide } = await import("@/lib/publish/batches");
+  const r = await decide(id, "reject", "admin");
+  return r.ok ? { message: "Rejected." } : { error: decidedText(r) };
+}
+
+/** Look for due batches now, without waiting for the next model run. */
+export async function makeBatchesNow(): Promise<ActionResult> {
+  await admin();
+  const { createBatches } = await import("@/lib/publish/batches");
+  const ids = await createBatches();
+  return {
+    message: ids.length
+      ? `${ids.length} new batch${ids.length === 1 ? "" : "es"} sent for approval.`
+      : "Nothing new to send: every card is already in a batch.",
+  };
+}
+
+/** Point the Telegram bot at this site (needed once, after setting the Telegram variables). */
+export async function connectTelegram(): Promise<ActionResult> {
+  await admin();
+  const { telegramOn, connectWebhook } = await import("@/lib/publish/telegram");
+  if (!telegramOn()) return { error: "Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID first." };
+  const { telegramWebhookSecret } = await import("@/lib/publish/batches");
+  try {
+    const url = await connectWebhook(telegramWebhookSecret());
+    return { message: `Connected. Telegram now sends button presses to ${url}.` };
+  } catch (e) {
+    return { error: `Telegram said no: ${(e as Error).message}` };
+  }
+}

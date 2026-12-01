@@ -73,7 +73,7 @@ regenerate `web/src/lib/supabase/database.types.ts` with
 
 Every variable is described in `.env.example`. For three of them, invent a
 long random string (32 or more characters) and keep a copy:
-`REVALIDATE_SECRET`, `CRON_SECRET` and `UNSUBSCRIBE_SECRET`.
+`REVALIDATE_SECRET`, `CRON_SECRET`, `UNSUBSCRIBE_SECRET` and `APPROVAL_SECRET`.
 
 | Variable | Value |
 | --- | --- |
@@ -83,7 +83,9 @@ long random string (32 or more characters) and keep a copy:
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase secret key (`sb_secret_…`) |
 | `GITHUB_DISPATCH_TOKEN` | Fine-grained GitHub token, this repo only: Contents and Actions, read and write |
 | `GITHUB_REPOSITORY` | `vans-repo/ballboy-sabi` |
-| `REVALIDATE_SECRET`, `CRON_SECRET`, `UNSUBSCRIBE_SECRET` | Your random strings |
+| `REVALIDATE_SECRET`, `CRON_SECRET`, `UNSUBSCRIBE_SECRET`, `APPROVAL_SECRET` | Your random strings |
+| `APPROVAL_EMAIL` | Where new publish batches go for approval |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Optional: Telegram approvals (`docs/telegram-setup.md`) |
 | `BREVO_API_KEY` | Brevo → SMTP & API → API keys |
 | `EMAIL_FROM_ADDRESS` | A sender verified in Brevo |
 | `EMAIL_FROM_NAME` | `That Naija Ballboy` |
@@ -182,6 +184,22 @@ It needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (the
 public ones from `.env.local`). Until a club has a white logo, its cards use
 a one-colour copy of its small crest behind the half and the colour crest in
 front. "Hide all crests" also removes the logos from the cards.
+
+### Approvals (December 2026)
+
+After every model run (a saved result, "Run now", or the daily 06:00 WAT
+run), the site puts new match cards and their captions in a **publish
+batch** and sends it to `APPROVAL_EMAIL`, and to Telegram once it's set up.
+Approve, Edit or Reject from the email, from Telegram, or in **Admin →
+Approvals**. Nothing is posted yet (that's step 3), and a batch nobody
+approves expires after 24 hours. Caption wording lives in
+`web/src/config/captions.ts`.
+
+- [ ] Run `supabase/migrations/20261201000100_publish_batches.sql` in the SQL Editor
+  before merging.
+- [ ] In Vercel, add `APPROVAL_EMAIL` and `APPROVAL_SECRET` (a long random
+  string), then redeploy.
+- [ ] Later, for Telegram: follow `docs/telegram-setup.md`.
 
 Free tiers only: Vercel Hobby (non-commercial, so ads and sponsors stay
 off), Supabase Free, GitHub Actions free minutes, Brevo Free (300 emails a day).

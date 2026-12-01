@@ -4,6 +4,10 @@ import { useState, useTransition } from "react";
 
 import {
   type ActionResult,
+  connectTelegram,
+  makeBatchesNow,
+  rejectBatch,
+  saveBatch,
   addAlias,
   addDeduction,
   addFixture,
@@ -976,5 +980,88 @@ export function VideoEditor(props: {
         <Message result={result} />
       </div>
     </details>
+  );
+}
+
+// --- Publish batches ----------------------------------------------------------
+/** Captions for a batch, with Save, Save and approve, and Reject. */
+export function BatchEditor({
+  id,
+  captionX,
+  captionIg,
+  open,
+}: {
+  id: string;
+  captionX: string;
+  captionIg: string;
+  open: boolean;
+}) {
+  const [x, setX] = useState(captionX);
+  const [ig, setIg] = useState(captionIg);
+  const { pending, result, run } = useAct();
+  const area = "min-h-32 rounded-lg border bg-background p-3 text-base";
+  return (
+    <div className="grid gap-3">
+      <label className="grid gap-1 text-sm font-medium">
+        X caption ({x.length}/280, no links)
+        <textarea
+          className={area}
+          value={x}
+          disabled={!open}
+          onChange={(e) => setX(e.target.value)}
+        />
+      </label>
+      <label className="grid gap-1 text-sm font-medium">
+        Instagram caption
+        <textarea
+          className={`${area} min-h-48`}
+          value={ig}
+          disabled={!open}
+          onChange={(e) => setIg(e.target.value)}
+        />
+      </label>
+      {open && (
+        <div className="flex flex-wrap gap-2">
+          <Button disabled={pending} onClick={() => run(() => saveBatch(id, x, ig, true))}>
+            Save and approve
+          </Button>
+          <Button
+            variant="secondary"
+            disabled={pending}
+            onClick={() => run(() => saveBatch(id, x, ig, false))}
+          >
+            Save
+          </Button>
+          <Button
+            variant="destructive"
+            disabled={pending}
+            onClick={() => run(() => rejectBatch(id))}
+          >
+            Reject
+          </Button>
+        </div>
+      )}
+      <Message result={result} />
+    </div>
+  );
+}
+
+/** "Make batches now" and "Connect Telegram" on /admin/batches. */
+export function BatchTools({ telegram }: { telegram: boolean }) {
+  const { pending, result, run } = useAct();
+  return (
+    <div className="grid gap-2">
+      <div className="flex flex-wrap gap-2">
+        <Button disabled={pending} onClick={() => run(makeBatchesNow)}>
+          Make batches now
+        </Button>
+        {telegram && (
+          <Button variant="secondary" disabled={pending} onClick={() => run(connectTelegram)}>
+            Connect Telegram
+          </Button>
+        )}
+      </div>
+      <Message result={result} />
+    </div>
   );
 }
