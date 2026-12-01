@@ -803,3 +803,18 @@ what was decided and why. Newest stage at the bottom.
      - **Home fixtures:** full cards only for the Match of the Week, Ones To Watch and big matches (derbies and table clashes). The rest are short rows: the teams, then the score or the kick-off and the Ballboy's most likely result.
      - **Admin:** the tabs wrap on desktop.
      - **Home mini-table:** shows a short league whole, without repeats.
+156. **Team-code headers: contrast first, textures second:**
+     - **Layout:** each team's code stays inside its own colour band on the
+       match header, the Match of the Week card and the posters.
+       - Bands sit side by side, stacked on the narrow X card.
+       - The codes are staggered: home bottom-right, away top-left.
+       - No code crosses into the other band.
+     - **Code colour:** a solid fill, never an outline. It's the team's second
+       colour when that reaches 4.5:1 against the band, otherwise white or
+       ink, whichever reads better (`contrast` in `web/src/lib/team-colours.ts`).
+       Every pairing of the 31 clubs in the database passes.
+     - **Clashes:** colours that clash still switch the away side to its
+       second colour.
+     - **Kit textures:** a faint (about 5%) texture of the club's home-kit
+       design: stripes, pinstripes, hoops, sash, halves or checks, set per
+       club in `web/src/config/kits.ts`. Clubs not listed are plain.

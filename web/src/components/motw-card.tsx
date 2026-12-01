@@ -5,6 +5,7 @@ import { ShareMenu } from "@/components/share-menu";
 import { publicEnv } from "@/lib/env";
 import { formatDay, formatKickoffTime } from "@/lib/format";
 import { type Motw, motwPostText, xIntentUrl } from "@/lib/motw";
+import { KIT_PATTERNS, kitTexture } from "@/config/kits";
 import { teamBands } from "@/lib/team-colours";
 import { cn } from "@/lib/utils";
 
@@ -56,36 +57,44 @@ export function MotwShareButtons({
 }
 
 /**
- * Two team-colour bands with the codes overlapping: the home code in the
- * home text colour, the away code outlined. Clashing colours switch the away
- * side to its second colour (lib/team-colours).
+ * Two team-colour bands, each with its team's code, staggered like a
+ * poster. Each code stays inside its own band in a colour that contrasts
+ * with it (lib/team-colours), over a faint texture of the home kit's design
+ * (config/kits). Clashing colours switch the away side to its second colour.
  */
 export function TeamCodes({
   home,
   away,
   className,
 }: {
-  home: { code: string; primary_colour: string; secondary_colour: string };
-  away: { code: string; primary_colour: string; secondary_colour: string };
+  home: { code: string; slug?: string; primary_colour: string; secondary_colour: string };
+  away: { code: string; slug?: string; primary_colour: string; secondary_colour: string };
   className?: string;
 }) {
   const bands = teamBands(home, away);
+  const side = (team: typeof home, band: typeof bands.home, align: "top" | "bottom") => (
+    <div
+      className={cn(
+        "relative flex flex-1 overflow-hidden px-3",
+        align === "bottom" ? "items-end justify-end pb-4" : "items-start justify-start pt-4",
+      )}
+      style={{
+        backgroundColor: band.bg,
+        backgroundImage: kitTexture(team.slug ? KIT_PATTERNS[team.slug] : undefined, band.fg),
+      }}
+    >
+      <span
+        className="font-heading text-[5.5rem] leading-[0.82] font-extrabold tracking-tighter"
+        style={{ color: band.fg }}
+      >
+        {team.code}
+      </span>
+    </div>
+  );
   return (
     <div className={cn("relative flex h-44 overflow-hidden", className)} aria-hidden="true">
-      <div className="flex-1" style={{ background: bands.home.bg }} />
-      <div className="flex-1" style={{ background: bands.away.bg }} />
-      <div className="absolute inset-0 flex flex-col items-center justify-center font-heading text-[5.5rem] leading-[0.82] font-extrabold tracking-tighter">
-        <span className="-translate-x-8" style={{ color: bands.home.fg }}>
-          {home.code}
-        </span>
-        {/* Filled with the band colour, so the home code doesn't show through the outline. */}
-        <span
-          className="translate-x-8 [paint-order:stroke_fill]"
-          style={{ color: bands.away.bg, WebkitTextStroke: `3px ${bands.away.fg}` }}
-        >
-          {away.code}
-        </span>
-      </div>
+      {side(home, bands.home, "bottom")}
+      {side(away, bands.away, "top")}
     </div>
   );
 }
