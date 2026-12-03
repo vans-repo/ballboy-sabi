@@ -475,7 +475,9 @@ try {
     (await watch.first().getAttribute("href")) === "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
   );
   // --- 6. Match cards: every type in both sizes, and the admin preview --------
-  const size = (buf) => [buf.readUInt32BE(16), buf.readUInt32BE(20)];
+  // Width and height from the PNG header; a short (non-PNG) reply shows its text instead.
+  const size = (buf) =>
+    buf.length >= 24 ? [buf.readUInt32BE(16), buf.readUInt32BE(20)] : [buf.toString().slice(0, 80)];
   const upcomingId =
     sql(`select m.id from public.matches m join public.matchdays d on d.id = m.matchday_id
     where d.number = ${md} order by m.kickoff_at limit 1`);
