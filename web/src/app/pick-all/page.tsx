@@ -6,7 +6,8 @@ import { MyPicks } from "@/components/picks/my-picks";
 import { PickAllSheet, type SheetItem } from "@/components/picks/pick-all-sheet";
 import { PageTitle } from "@/components/section";
 import { CACHE_TAGS } from "@/lib/cache-tags";
-import { getLatestPredictions } from "@/lib/data";
+import { factLine, resultSplit, seasonForm } from "@/lib/club-context";
+import { getLatestPredictions, getLeagueTable } from "@/lib/data";
 import { getContext } from "@/lib/data/context";
 import { currentMatchday, isUpcoming } from "@/lib/football";
 import { formatDay, formatKickoffTime } from "@/lib/format";
@@ -38,8 +39,12 @@ async function Sheet({ md }: { md: number | null }) {
   cacheTag(CACHE_TAGS.matches, CACHE_TAGS.predictions);
   const now = renderTime();
   const ctx = await getContext();
-  const latest = await getLatestPredictions();
+  const [latest, table] = await Promise.all([
+    getLatestPredictions(),
+    getLeagueTable(ctx.current.id),
+  ]);
   const season = ctx.matches.filter((m) => m.seasonId === ctx.current.id);
+  const sf = seasonForm(season, table);
   const day = md ?? currentMatchday(season, now) ?? 1;
   const items: SheetItem[] = season
     .filter((m) => m.matchday === day && isUpcoming(m, now) && latest[m.id])
@@ -53,6 +58,9 @@ async function Sheet({ md }: { md: number | null }) {
         bg: t.primary_colour,
         fg: t.secondary_colour,
         crest: t.crest_url,
+        place: sf.clubs[t.id]?.place ?? null,
+        moved: sf.clubs[t.id]?.moved ?? 0,
+        form: sf.clubs[t.id]?.form ?? [],
       });
       return {
         matchId: m.id,
@@ -61,6 +69,7 @@ async function Sheet({ md }: { md: number | null }) {
         home: team(h),
         away: team(a),
         when: `${formatDay(m.kickoff)} · ${formatKickoffTime(m)}`,
+        fact: factLine(m, h, a, sf),
         pcts: [
           Math.round(Number(p.p_home) * 100),
           Math.round(Number(p.p_draw) * 100),
@@ -73,7 +82,7 @@ async function Sheet({ md }: { md: number | null }) {
       <PageTitle sub="Pick each match. You can change a pick until its kick-off.">
         Matchday {day} picks
       </PageTitle>
-      <PickAllSheet items={items} md={day} />
+      <PickAllSheet items={items} md={day} split={resultSplit(sf.played)} />
     </>
   );
 }

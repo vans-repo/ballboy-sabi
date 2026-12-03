@@ -6,6 +6,7 @@ import { Countdown } from "@/components/countdown";
 import { LeagueTable } from "@/components/league-table";
 import { AdirePattern } from "@/components/adire";
 import { MatchCard } from "@/components/match-card";
+import { seasonForm } from "@/lib/club-context";
 import { MotwCard } from "@/components/motw-card";
 import { MyPicks } from "@/components/picks/my-picks";
 import { MyPoints, PickProgress } from "@/components/picks/progress";
@@ -67,6 +68,7 @@ async function HomeContent() {
     return { cat, img: pickFor(h.url, pool) };
   };
   const season = ctx.matches.filter((m) => m.seasonId === ctx.current.id);
+  const sf = seasonForm(season, table);
   const md = currentMatchday(season, now);
   const fixtures = season.filter((m) => m.matchday === md);
   const nextKickoff = fixtures
@@ -172,6 +174,7 @@ async function HomeContent() {
                       now={now}
                       pickable
                       table={table}
+                      seasonForm={sf}
                     />
                   </li>
                 ))}

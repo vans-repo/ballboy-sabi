@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { MatchCard } from "@/components/match-card";
+import { seasonForm } from "@/lib/club-context";
 import { MyPicks } from "@/components/picks/my-picks";
 import { Empty, PageTitle } from "@/components/section";
 import { CACHE_TAGS } from "@/lib/cache-tags";
@@ -56,6 +57,7 @@ async function Fixtures({ md, team }: { md: number | null; team: string | null }
     getLeagueTable(ctx.current.id),
   ]);
   const season = ctx.matches.filter((m) => m.seasonId === ctx.current.id);
+  const sf = seasonForm(season, table);
   const days = [
     ...new Set(season.map((m) => m.matchday).filter((d): d is number => d !== null)),
   ].sort((a, b) => a - b);
@@ -166,6 +168,7 @@ async function Fixtures({ md, team }: { md: number | null; team: string | null }
                     now={now}
                     pickable
                     table={table}
+                    seasonForm={sf}
                   />
                 </li>
               ))}

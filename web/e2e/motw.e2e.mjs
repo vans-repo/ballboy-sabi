@@ -202,6 +202,67 @@ try {
     (await page.locator("article", { hasText: "Enyimba" }).getByText("Oriental derby").count()) > 0,
   );
 
+  // --- Newcomers: place, form and a snapshot on each club; a fact line; the guide
+  check(
+    "Match cards: each club's last five",
+    (await page
+      .locator("article")
+      .getByRole("img", { name: /^Last \d, oldest first/ })
+      .count()) > 0,
+  );
+  const snapButton = page.getByRole("button", { name: /open club snapshot/ }).first();
+  check("Match cards: clubs open a snapshot", (await snapButton.count()) === 1);
+  await snapButton.click();
+  const snap = page.locator("[popover]:popover-open");
+  await snap.waitFor();
+  const snapText = await snap.innerText();
+  check(
+    "Club snapshot: position, home and away records, link to the team",
+    /Position/.test(snapText) &&
+      /At home/.test(snapText) &&
+      /Away/.test(snapText) &&
+      /All about/.test(snapText),
+    snapText,
+  );
+  await snap.getByRole("button", { name: "Close" }).click();
+  check("Club snapshot closes", (await page.locator("[popover]:popover-open").count()) === 0);
+
+  const guide = await fetch(`${BASE}/new-to-the-npfl`);
+  const guideHtml = await guide.text();
+  check(
+    "Guide: New to the NPFL? with home advantage and the clubs, no betting words",
+    guide.status === 200 &&
+      guideHtml.includes("New to the NPFL?") &&
+      /Since 2021\/22, home sides have won/.test(guideHtml) &&
+      guideHtml.includes("Enyimba") &&
+      !/\b(bet|betting|stake|odds|tips|banker|slip)\b/i.test(guideHtml.replace(/<[^>]+>/g, " ")),
+    guide.status,
+  );
+
+  // A guest picks Draw for every open match; the end screen explains their picks.
+  const g = await browser.newContext({ viewport: { width: 360, height: 780 } });
+  const gp = await g.newPage();
+  await gp.goto(`${BASE}/pick-all?md=${md}`);
+  // The sheet streams in after the page shell: wait for it.
+  await gp.getByRole("button", { name: /^Draw/ }).waitFor();
+  // Clubs with games played show their place; look across every match.
+  let placed = false;
+  for (let i = 0; i < 20; i++) {
+    const draw = gp.getByRole("button", { name: /^Draw/ });
+    if (!(await draw.count())) break;
+    placed ||= (await gp.getByText(/in the table/).count()) > 0;
+    await draw.click();
+    await gp.waitForTimeout(400);
+  }
+  check("Pick all: each club's place in the table", placed);
+  const ended = await gp.getByText(/You backed 0 home wins, \d+ draws? and 0 away wins\./).count();
+  const lesson = await gp.getByText(/against the Ballboy's favourite/).count();
+  check(
+    "Pick all: the end screen sums up the picks and what they mean",
+    ended === 1 && lesson === 1,
+  );
+  await g.close();
+
   // --- SEO and answer engines: titles, canonical links, structured data, llms.txt
   const lobi = sql(`select m.id from public.matches m join public.teams t on t.id = m.home_team_id
                     where t.name = 'Lobi Stars' and m.matchday_id = (select id from public.matchdays where number = ${md})`);

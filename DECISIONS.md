@@ -915,3 +915,28 @@ what was decided and why. Newest stage at the bottom.
        members per squad. The last member out closes the squad.
      - **Club tables:** a filter on the leaderboard by `favourite_team_id`
        (public, in `public_profiles`).
+
+161. **Leaning towards curious newcomers:** the bigger audience is people who
+     don't follow the NPFL yet, so the site explains each match where they
+     pick it.
+     - **Context on match cards, before kick-off only:** table place, a trend
+       arrow, last five, and one fact line. After kick-off the card keeps the
+       score and the Ballboy's mark, so the form strip never includes the
+       match itself.
+     - **Fact line:** the strongest of the clubs' runs (three or more),
+       standout home or away records (three or more games), and this
+       season's earlier meeting. Nothing until there's something real to say.
+     - **Trend arrow:** places moved since the latest matchday with results,
+       re-ranked by points, goal difference and goals scored (no head-to-head).
+       Close enough for an arrow.
+     - **Club snapshot:** the browser's built-in popover, so no extra
+       JavaScript and it closes by tapping outside or Escape. The card is one
+       big link to the match page, with the club buttons, picks and share
+       sitting above it.
+     - **After-picking summary:** what the fan backed, this season's
+       home/draw/away split (from 10 results), and how many picks go against
+       the Ballboy's favourite, which teaches how points work.
+     - **Guide page** `/new-to-the-npfl`: every number comes from the site's
+       data or config (clubs, matchdays, places that qualify or go down, home
+       advantage since 2021/22, named derbies). Not a nav tab: the five tabs
+       stay for regular players; newcomers reach it from the banner and footer.

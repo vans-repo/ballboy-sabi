@@ -219,5 +219,15 @@ pages) and start **squads**: private tables shared by link, at `/squad/<code>`.
 - [ ] Run `supabase/migrations/20261204000100_recognition_clubs_squads.sql`
   in the SQL Editor before merging.
 
+**For newcomers to the NPFL** (`web/src/lib/club-context.ts`): before kick-off,
+every match card shows each club's table place, a ▲/▼ since the last
+matchday and its last five results, plus one fact line (a run, a home or
+away record, or this season's earlier meeting). Tapping a club opens a
+snapshot (position, W-D-L at home and away, last five, current run). Pick
+all shows the same, and its end screen sums up the fan's picks against how
+results have gone this season. `/new-to-the-npfl` is a five-minute guide,
+linked from the guest banner and the footer. All numbers come from the
+site's own results and table; there is no new database change.
+
 Free tiers only: Vercel Hobby (non-commercial, so ads and sponsors stay
 off), Supabase Free, GitHub Actions free minutes, Brevo Free (300 emails a day).

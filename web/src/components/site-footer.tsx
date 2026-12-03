@@ -16,6 +16,7 @@ const NAV = [
   { href: "/fixtures", label: "Fixtures" },
   { href: "/table", label: "Table" },
   { href: "/leaderboard", label: "Leaderboard" },
+  { href: "/new-to-the-npfl", label: "New to the NPFL?" },
 ];
 
 const link = "inline-flex min-h-11 items-center hover:underline md:min-h-0";

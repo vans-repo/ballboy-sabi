@@ -47,6 +47,12 @@ export function WelcomeBanner({
         Make your picks
       </Link>
       <p className="mt-2 text-xs text-muted-foreground">No account needed to start.</p>
+      <p className="mt-3 text-sm">
+        New to the NPFL?{" "}
+        <Link href="/new-to-the-npfl" className="font-semibold text-ink hover:underline">
+          Start with the five-minute guide
+        </Link>
+      </p>
     </section>
   );
 }

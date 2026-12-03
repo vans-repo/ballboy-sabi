@@ -22,6 +22,7 @@ Percentages update after every NPFL result. Results, fixtures and the table are 
 - [Head-to-head](${u}/h2h): every league meeting between two clubs since 2021/22
 - [Leaderboard](${u}/leaderboard): Call It standings
 - [How it works](${u}/about): what the site is, how the game is scored, questions and answers
+- [New to the NPFL?](${u}/new-to-the-npfl): a beginner's guide to the league, home advantage, rivalries and every club this season
 
 ## Elsewhere
 
