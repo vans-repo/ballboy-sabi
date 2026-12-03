@@ -480,7 +480,7 @@ try {
     buf.length >= 24 ? [buf.readUInt32BE(16), buf.readUInt32BE(20)] : [buf.toString().slice(0, 80)];
   const upcomingId =
     sql(`select m.id from public.matches m join public.matchdays d on d.id = m.matchday_id
-    where d.number = ${md} order by m.kickoff_at limit 1`);
+    where d.number = ${md} and m.home_goals is null order by m.kickoff_at, m.id limit 1`); // not the match played above
   const getCard = async (path) => {
     const r = await fetch(`${BASE}/api/cards/${path}`);
     return { r, buf: Buffer.from(await r.arrayBuffer()) };
