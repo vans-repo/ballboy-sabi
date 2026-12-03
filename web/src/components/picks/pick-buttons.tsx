@@ -1,10 +1,9 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { savePick } from "@/app/picks/actions";
-import { type Outcome, pickPoints, setPick, usePicks } from "@/lib/picks-store";
+import { type Outcome, pickPoints, setPick, usePicks, writeGuestPick } from "@/lib/picks-store";
 import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/utils";
 
@@ -30,8 +29,6 @@ export function PickButtons({
   size?: "md" | "lg";
 }) {
   const { ready, viewer, picks } = usePicks();
-  const router = useRouter();
-  const path = usePathname();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const mine = picks[target.matchId];
@@ -40,16 +37,26 @@ export function PickButtons({
 
   function choose(outcome: Outcome) {
     setError(null);
-    if (!viewer) {
-      router.push(`/login?next=${encodeURIComponent(path)}&pick=${target.matchId}:${outcome}`);
-      return;
-    }
     const keepScore =
       goals && goals.home !== null && goals.away !== null
         ? goals
         : mine && mine.outcome === outcome
           ? { home: mine.homeGoals, away: mine.awayGoals }
           : { home: null, away: null };
+    if (!viewer) {
+      // Guests pick first and sign up after: keep the pick in this browser.
+      const pick = {
+        outcome,
+        homeGoals: keepScore.home,
+        awayGoals: keepScore.away,
+        pointsIfCorrect: null,
+        pointsAwarded: null,
+      };
+      writeGuestPick(target.matchId, pick);
+      setPick(target.matchId, pick);
+      onSaved?.();
+      return;
+    }
     start(async () => {
       const err = await savePick({
         matchId: target.matchId,

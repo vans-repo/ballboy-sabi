@@ -3,16 +3,84 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { Trend } from "@/components/club-snapshot";
+import { FormDots } from "@/components/form-dots";
 import { PickButtons, type PickTarget } from "@/components/picks/pick-buttons";
+import { ShareMenu } from "@/components/share-menu";
 import { Button } from "@/components/ui/button";
-import { usePicks } from "@/lib/picks-store";
+import type { Outcome, Result } from "@/lib/football";
+import { type MyPick, usePicks } from "@/lib/picks-store";
+
+type SheetTeam = {
+  name: string;
+  code: string;
+  bg: string;
+  fg: string;
+  crest: string | null;
+  /** Table place ("3rd"), places moved since the last matchday, last five. */
+  place: string | null;
+  moved: number;
+  form: Result[];
+};
 
 export type SheetItem = PickTarget & {
-  home: { name: string; code: string; bg: string; fg: string; crest: string | null };
-  away: { name: string; code: string; bg: string; fg: string; crest: string | null };
+  home: SheetTeam;
+  away: SheetTeam;
   when: string;
   pcts: [number, number, number];
+  /** One plain sentence about the fixture, or null. */
+  fact: string | null;
 };
+
+type Split = { [o in Outcome]: number } & { total: number };
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/**
+ * After the last match: what the fan backed, set against how NPFL results
+ * have actually gone this season, and how many picks go against the
+ * Ballboy's favourite (those earn the most). A small lesson each matchday.
+ */
+function Summary({
+  items,
+  picks,
+  split,
+}: {
+  items: SheetItem[];
+  picks: Record<string, MyPick>;
+  split: Split;
+}) {
+  const mine = items.filter((m) => picks[m.matchId]);
+  if (!mine.length) return null;
+  const n = { home: 0, draw: 0, away: 0 };
+  let against = 0;
+  for (const m of mine) {
+    const o = picks[m.matchId].outcome;
+    n[o]++;
+    const fav = (["home", "draw", "away"] as const)[m.pcts.indexOf(Math.max(...m.pcts))];
+    if (o !== fav) against++;
+  }
+  return (
+    <div className="mt-3 grid gap-2 border-t pt-3 text-sm">
+      <p>
+        You backed {plural(n.home, "home win", "home wins")}, {plural(n.draw, "draw", "draws")} and{" "}
+        {plural(n.away, "away win", "away wins")}.
+      </p>
+      {split.total >= 10 && (
+        <p className="text-muted-foreground">
+          This season, home sides have won <span className="figure">{split.home}%</span> of NPFL
+          matches, <span className="figure">{split.draw}%</span> were draws and away sides won{" "}
+          <span className="figure">{split.away}%</span>.
+        </p>
+      )}
+      <p className="text-muted-foreground">
+        {against
+          ? `${plural(against, "pick goes", "picks go")} against the Ballboy's favourite. Call those right and they earn the most points.`
+          : "You've sided with the Ballboy's favourite every time. A surprise call earns more points."}
+      </p>
+    </div>
+  );
+}
 
 function Badge({ t }: { t: SheetItem["home"] }) {
   if (t.crest)
@@ -32,21 +100,19 @@ function Badge({ t }: { t: SheetItem["home"] }) {
 }
 
 /** Steps through the matchday's open matches one at a time. */
-export function PickAllSheet({ items, md }: { items: SheetItem[]; md: number }) {
-  const { ready, viewer, picks } = usePicks();
+export function PickAllSheet({
+  items,
+  md,
+  split,
+}: {
+  items: SheetItem[];
+  md: number;
+  split: Split;
+}) {
+  const { picks } = usePicks();
   const [i, setI] = useState(0);
   const done = items.filter((m) => picks[m.matchId]).length;
 
-  if (ready && !viewer) {
-    return (
-      <div className="rounded-xl bg-surface p-4">
-        <p>Log in to make your picks. It&apos;s free, and there&apos;s no money involved.</p>
-        <Button asChild className="mt-3">
-          <Link href={`/login?next=${encodeURIComponent(`/pick-all?md=${md}`)}`}>Log in</Link>
-        </Button>
-      </div>
-    );
-  }
   if (items.length === 0)
     return (
       <p className="rounded-xl bg-surface p-4 text-sm text-muted-foreground">
@@ -62,6 +128,15 @@ export function PickAllSheet({ items, md }: { items: SheetItem[]; md: number }) 
         <p className="mt-1 text-sm text-muted-foreground">
           You can change any pick until its match kicks off.
         </p>
+        <Summary items={items} picks={picks} split={split} />
+        {done > 0 && (
+          <ShareMenu
+            label="Challenge a friend"
+            className="mt-3"
+            message={`I've made my Matchday ${md} picks on Call It. Think you know the NPFL better? Make yours, it's free.`}
+            path={`/pick-all?md=${md}`}
+          />
+        )}
         <div className="mt-4 flex gap-2">
           <Button variant="secondary" onClick={() => setI(0)}>
             Review picks
@@ -97,9 +172,16 @@ export function PickAllSheet({ items, md }: { items: SheetItem[]; md: number }) 
           <div key={t.code} className="flex flex-col items-center gap-2">
             <Badge t={t} />
             <span className="font-medium">{t.name}</span>
+            {t.place && (
+              <span className="figure text-xs text-muted-foreground">
+                {t.place} in the table <Trend moved={t.moved} />
+              </span>
+            )}
+            {t.form.length > 0 && <FormDots results={t.form} small />}
           </div>
         ))}
       </div>
+      {m.fact && <p className="mt-3 text-center text-sm text-muted-foreground">{m.fact}</p>}
       <p className="mt-3 text-center text-sm">
         Ballboy: Home <span className="figure">{m.pcts[0]}%</span> · Draw{" "}
         <span className="figure">{m.pcts[1]}%</span> · Away{" "}

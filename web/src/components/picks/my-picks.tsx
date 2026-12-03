@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 
 /**
  * The signed-in fan's picks, streamed into a cached page. Render inside
- * <Suspense>. Guests get an empty store, so taps send them to log in.
+ * <Suspense>. Guests get the picks kept in their browser (see GuestPicks).
  */
 export async function MyPicks() {
   await connection();

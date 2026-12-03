@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 
 import { Card, PageTitle, Section } from "@/components/section";
 import { BRAND, CONTACT_EMAIL, FREE_SHORT, FREE_TO_PLAY_LINE, SITE_NAME } from "@/config/site";
+import { CALLED_IT_POINTS, FOUNDING_FANS, LEVELS } from "@/config/recognition";
 import { JsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "How It Works: NPFL predictions and Beat the Ballboy",
-  description: `${SITE_NAME} gives the chance of a home win, draw and away win for every NPFL match. Beat the Ballboy is a free prediction game: how it works and how points are scored.`,
+  title: "How It Works: NPFL predictions and Call It",
+  description: `${SITE_NAME} gives the chance of a home win, draw and away win for every NPFL match. Call It is a free prediction game: how it works and how points are scored.`,
   alternates: { canonical: "/about" },
 };
 
@@ -21,12 +22,16 @@ const FAQ = [
     a: "From the Ballboy, a model that reads every NPFL result since the 2021/22 season and updates its chances after each match.",
   },
   {
-    q: "How do I play Beat the Ballboy?",
+    q: "How do I play Call It?",
     a: "Pick Home, Draw or Away for each NPFL match before kick-off. You can change a pick until the match kicks off. The Ballboy plays too, under the same rules, and the leaderboard shows who called the results better.",
   },
   {
     q: "How are points scored?",
     a: "A correct pick earns more points the less likely the Ballboy thought it was: 1 divided by the Ballboy's chance of that result, rounded, from 1 to 10. An exact score earns 3 more. A wrong pick, or no pick, earns 0.",
+  },
+  {
+    q: "What do I get for playing?",
+    a: `Recognition, all season. Levels that rise with every point and never go down, a Called It each time you get a result the Ballboy thought unlikely, a picking run for every matchday in a row, a fresh matchday table every week, and a Founding Fan mark for the first ${FOUNDING_FANS} players. The best of each matchday go on the Matchday Honours card.`,
   },
   {
     q: `Is ${SITE_NAME} free?`,
@@ -48,12 +53,13 @@ export default function AboutPage() {
           </p>
           <p>
             The numbers come from The Ballboy. It reads every NPFL result and updates its chances
-            after each one. Your job: call the results better than it does.
+            after each one. Your job: call the results. The Ballboy&apos;s score is there to measure
+            yourself against.
           </p>
         </div>
       </Section>
 
-      <Section title="Beat the Ballboy">
+      <Section title="Call It">
         <div className="grid gap-3">
           <p>
             Pick Home, Draw or Away for each match before kick-off. You can change a pick until that
@@ -81,6 +87,32 @@ export default function AboutPage() {
             </p>
           </Card>
         </div>
+      </Section>
+
+      <Section title="How you're recognised">
+        <Card className="grid gap-2 text-sm">
+          <p>
+            <span className="font-medium">Levels.</span> Every point you score moves you up:{" "}
+            {LEVELS.map((l) => `${l.name} (${l.from})`).join(", ")}. Levels never go down.
+          </p>
+          <p>
+            <span className="font-medium">Called It.</span> A right pick worth {CALLED_IT_POINTS}{" "}
+            points or more is a result the Ballboy gave under a 30% chance. Each one is counted, and
+            the matchday&apos;s go on the Matchday Honours card.
+          </p>
+          <p>
+            <span className="font-medium">Picking run.</span> How many matchdays in a row
+            you&apos;ve made at least one pick.
+          </p>
+          <p>
+            <span className="font-medium">A fresh table every matchday.</span> Everyone starts the
+            matchday on zero, so anyone can top it.
+          </p>
+          <p>
+            <span className="font-medium">Founding Fan.</span> The first {FOUNDING_FANS} players
+            keep a numbered mark beside their name for good.
+          </p>
+        </Card>
       </Section>
 
       <Section title="Free">

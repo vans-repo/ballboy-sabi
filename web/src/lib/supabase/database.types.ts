@@ -612,6 +612,7 @@ export type Database = {
           created_at: string;
           display_name: string;
           email_opt_in: boolean;
+          favourite_team_id: string | null;
           id: string;
           premium: boolean;
           role: Database["public"]["Enums"]["user_role"];
@@ -622,6 +623,7 @@ export type Database = {
           created_at?: string;
           display_name: string;
           email_opt_in?: boolean;
+          favourite_team_id?: string | null;
           id: string;
           premium?: boolean;
           role?: Database["public"]["Enums"]["user_role"];
@@ -632,10 +634,37 @@ export type Database = {
           created_at?: string;
           display_name?: string;
           email_opt_in?: boolean;
+          favourite_team_id?: string | null;
           id?: string;
           premium?: boolean;
           role?: Database["public"]["Enums"]["user_role"];
           updated_at?: string;
+        };
+        Relationships: [];
+      };
+      squad_members: {
+        Row: { joined_at: string; squad_id: string; user_id: string };
+        Insert: { joined_at?: string; squad_id: string; user_id: string };
+        Update: { joined_at?: string; squad_id?: string; user_id?: string };
+        Relationships: [
+          {
+            foreignKeyName: "squad_members_squad_id_fkey";
+            columns: ["squad_id"];
+            isOneToOne: false;
+            referencedRelation: "squads";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      squads: {
+        Row: { code: string; created_at: string; id: string; name: string; owner_id: string };
+        Insert: { code: string; created_at?: string; id?: string; name: string; owner_id: string };
+        Update: {
+          code?: string;
+          created_at?: string;
+          id?: string;
+          name?: string;
+          owner_id?: string;
         };
         Relationships: [];
       };
@@ -978,18 +1007,21 @@ export type Database = {
         Row: {
           created_at: string | null;
           display_name: string | null;
+          favourite_team_id: string | null;
           id: string | null;
           role: Database["public"]["Enums"]["user_role"] | null;
         };
         Insert: {
           created_at?: string | null;
           display_name?: string | null;
+          favourite_team_id?: string | null;
           id?: string | null;
           role?: Database["public"]["Enums"]["user_role"] | null;
         };
         Update: {
           created_at?: string | null;
           display_name?: string | null;
+          favourite_team_id?: string | null;
           id?: string | null;
           role?: Database["public"]["Enums"]["user_role"] | null;
         };
@@ -998,6 +1030,19 @@ export type Database = {
     };
     Functions: {
       can_pick: { Args: never; Returns: boolean };
+      create_squad: { Args: { p_name: string }; Returns: string };
+      join_squad: { Args: { p_code: string }; Returns: undefined };
+      leave_squad: { Args: { p_code: string }; Returns: undefined };
+      player_stats: {
+        Args: { p_season: string };
+        Returns: {
+          called_it: number;
+          founding_number: number | null;
+          run: number;
+          total_points: number;
+          user_id: string;
+        }[];
+      };
       fan_split: {
         Args: { p_match_id: string };
         Returns: {

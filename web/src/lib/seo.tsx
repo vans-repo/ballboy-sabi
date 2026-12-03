@@ -34,7 +34,7 @@ export function siteJsonLd() {
         url,
         name: SITE_NAME,
         description:
-          "NPFL match predictions with Home, Draw and Away percentages, fixtures, results, the league table, and Beat the Ballboy, a free prediction game.",
+          "NPFL match predictions with Home, Draw and Away percentages, fixtures, results, the league table, and Call It, a free prediction game.",
         inLanguage: "en-NG",
         publisher: { "@id": `${url}/#org` },
       },

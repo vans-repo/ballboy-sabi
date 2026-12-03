@@ -8,6 +8,7 @@ export type Viewer = {
   displayName: string;
   role: "fan" | "admin" | "system";
   emailOptIn: boolean;
+  favouriteTeamId: string | null;
   banned: boolean;
   createdAt: string;
 };
@@ -21,7 +22,7 @@ export async function getViewer(): Promise<Viewer | null> {
   if (!user) return null;
   const { data: p } = await supabase
     .from("profiles")
-    .select("display_name,role,email_opt_in,banned,created_at")
+    .select("display_name,role,email_opt_in,favourite_team_id,banned,created_at")
     .eq("id", user.id)
     .maybeSingle();
   if (!p) return null;
@@ -31,6 +32,7 @@ export async function getViewer(): Promise<Viewer | null> {
     displayName: p.display_name,
     role: p.role,
     emailOptIn: p.email_opt_in,
+    favouriteTeamId: p.favourite_team_id,
     banned: p.banned,
     createdAt: p.created_at,
   };

@@ -16,7 +16,7 @@ import { renderTime } from "@/lib/time";
 const KIND = {
   match: "This week's match",
   recap: "No matches this week: the Ballboy's week",
-  start: "Pre-season: Beat the Ballboy",
+  start: "Pre-season: Call It",
 } as const;
 
 /** See this week's Match of the Week, and choose another match if you want. */

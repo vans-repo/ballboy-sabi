@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/motw/[key]">): Pr
       ? `Match of the Week: ${w.home.name} v ${w.away.name}`
       : w.kind === "recap"
         ? `The Ballboy's week: Matchday ${w.md}`
-        : "Beat the Ballboy";
+        : "Call It";
   return { title, description: motwPostText(w) };
 }
 
@@ -44,7 +44,7 @@ async function MotwDetail({ params }: { params: Promise<{ key: string }> }) {
           ? "Match of the Week"
           : w.kind === "recap"
             ? "The Ballboy's week"
-            : "Beat the Ballboy"}
+            : "Call It"}
       </PageTitle>
       {/* eslint-disable-next-line @next/next/no-img-element -- generated PNG, already sized */}
       <img

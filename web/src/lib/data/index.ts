@@ -2,6 +2,7 @@ import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
 
+import { CALLED_IT_POINTS } from "@/config/recognition";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -343,6 +344,81 @@ export async function getLeaderboard(scope: LeaderScope, id: string | null): Pro
     exact: r.exact,
     correctAway: r.correct_away,
   }));
+}
+
+export type PlayerStats = {
+  /** Sign-up order among fans; the Founding Fan mark shows for 1 to FOUNDING_FANS. */
+  founding: number | null;
+  /** All-time points, for levels. */
+  totalPoints: number;
+  /** This season's correct picks worth 4 points or more. */
+  calledIt: number;
+  /** Matchdays in a row with a pick. */
+  run: number;
+};
+
+/** Every player's stats for a season, by user id (see config/recognition.ts). */
+export async function getPlayerStats(seasonId: string): Promise<Record<string, PlayerStats>> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CACHE_TAGS.matches, CACHE_TAGS.picks);
+  const { data, error } = await createPublicClient().rpc("player_stats", { p_season: seasonId });
+  if (error) throw new Error(error.message);
+  return Object.fromEntries(
+    data.map((r) => [
+      r.user_id,
+      {
+        founding: r.founding_number,
+        totalPoints: r.total_points,
+        calledIt: r.called_it,
+        run: r.run,
+      },
+    ]),
+  );
+}
+
+/** Each fan's favourite club (team id), for the club fans' tables. */
+export async function getFavouriteClubs(): Promise<Record<string, string>> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CACHE_TAGS.picks);
+  const { data, error } = await createPublicClient()
+    .from("public_profiles")
+    .select("id,favourite_team_id")
+    .not("favourite_team_id", "is", null);
+  if (error) throw new Error(error.message);
+  return Object.fromEntries(data.map((r) => [r.id!, r.favourite_team_id!]));
+}
+
+/**
+ * Who called a long shot in these matches: correct picks worth
+ * CALLED_IT_POINTS or more (config/recognition.ts), counted per fan, most first. Fans only.
+ */
+export async function getCalledIt(matchIds: string[]): Promise<{ name: string; count: number }[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CACHE_TAGS.matches, CACHE_TAGS.picks);
+  if (!matchIds.length || !process.env.SUPABASE_SERVICE_ROLE_KEY) return [];
+  const db = createAdminClient();
+  const { data: picks, error } = await db
+    .from("picks")
+    .select("user_id")
+    .in("match_id", matchIds)
+    .gt("points_awarded", 0)
+    .gte("points_if_correct", CALLED_IT_POINTS);
+  if (error) throw new Error(error.message);
+  const counts = new Map<string, number>();
+  for (const p of picks) counts.set(p.user_id, (counts.get(p.user_id) ?? 0) + 1);
+  if (!counts.size) return [];
+  const { data: people, error: e2 } = await db
+    .from("public_profiles") // leaves out banned fans
+    .select("id,display_name,role")
+    .in("id", [...counts.keys()]);
+  if (e2) throw new Error(e2.message);
+  return people
+    .filter((p) => p.role === "fan" || p.role === "admin")
+    .map((p) => ({ name: p.display_name!, count: counts.get(p.id!)! }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
 
 /** How many fans picked each outcome. Only filled in after kick-off. */

@@ -19,10 +19,10 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   return card
     ? {
         title: `${card.name}'s Matchday ${card.md}`,
-        description: `${card.me.points} points on Beat the Ballboy, ${SITE_NAME}'s free NPFL prediction game.`,
+        description: `${card.me.points} points on Call It, ${SITE_NAME}'s free NPFL prediction game.`,
         robots: { index: false },
       }
-    : { title: "Beat the Ballboy", robots: { index: false } };
+    : { title: "Call It", robots: { index: false } };
 }
 
 async function cached(user: string, md: string) {
@@ -46,7 +46,7 @@ async function Share({ params }: { params: Promise<Params> }) {
   if (!card) notFound();
   return (
     <div className="mx-auto max-w-md">
-      <PageTitle sub={`${card.season} · Beat the Ballboy`}>
+      <PageTitle sub={`${card.season} · Call It`}>
         {card.name}&apos;s Matchday {card.md}
       </PageTitle>
       <Card className="grid gap-2">
@@ -62,12 +62,11 @@ async function Share({ params }: { params: Promise<Params> }) {
         )}
       </Card>
       <p className="mt-6">
-        Think you can beat The Ballboy? Pick NPFL results before kick-off and score more for the
-        surprises.
+        Think you know the NPFL? Pick results before kick-off and score more for the surprises.
       </p>
       <p className="mt-1 text-sm text-muted-foreground">{FREE_SHORT}</p>
       <Button asChild size="lg" className="mt-4">
-        <Link href="/pick-all">Play Beat the Ballboy</Link>
+        <Link href="/pick-all">Play Call It</Link>
       </Button>
     </div>
   );

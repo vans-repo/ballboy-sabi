@@ -2,10 +2,10 @@
 
 import { usePicks } from "@/lib/picks-store";
 
-/** "8/10 picked" for the signed-in fan. Nothing for guests. */
+/** "8/10 picked", for fans and for guests' picks kept in the browser. */
 export function PickProgress({ matchIds }: { matchIds: string[] }) {
-  const { viewer, picks } = usePicks();
-  if (!viewer || matchIds.length === 0) return null;
+  const { ready, picks } = usePicks();
+  if (!ready || matchIds.length === 0) return null;
   const done = matchIds.filter((id) => picks[id]).length;
   return (
     <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-foreground">

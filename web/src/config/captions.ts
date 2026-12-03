@@ -20,16 +20,16 @@
  */
 export const CAPTIONS = {
   preview: {
-    x: "NPFL Matchday {md} starts {day}. The Ballboy's chances for all {count} matches are in. Can you beat the Ballboy? #NPFL",
-    ig: "NPFL Matchday {md} starts {day}.\n\nThe Ballboy's chances for every match:\n{fixtures}\n\nThink you know better? Make your picks in Beat the Ballboy before kick-off. Free to play, link in bio.\n\n#NPFL #NigerianFootball #NaijaFootball",
+    x: "NPFL Matchday {md} starts {day}. The Ballboy's chances for all {count} matches are in. Think you can call it? #NPFL",
+    ig: "NPFL Matchday {md} starts {day}.\n\nThe Ballboy's chances for every match:\n{fixtures}\n\nThink you know better? Make your picks in Call It before kick-off. Free to play, link in bio.\n\n#NPFL #NigerianFootball #NaijaFootball",
   },
   results: {
     x: "NPFL Matchday {md}: {count} new results in, and the Ballboy called {called} of them. Swipe through the scores. #NPFL",
-    ig: "NPFL Matchday {md} results:\n{results}\n\nThe Ballboy called {called} of {count}. How did your picks do? Play Beat the Ballboy, free, link in bio.\n\n#NPFL #NigerianFootball #NaijaFootball",
+    ig: "NPFL Matchday {md} results:\n{results}\n\nThe Ballboy called {called} of {count}. How did your picks do? Play Call It, free, link in bio.\n\n#NPFL #NigerianFootball #NaijaFootball",
   },
   summary: {
-    x: "Matchday {md} is done. The Ballboy called {called} of {total} results. {topFan} Next matchday, can you beat the Ballboy? #NPFL",
-    ig: "Matchday {md} is done: the Ballboy called {called} of {total} results.\n\n{topFan}\n\nThink you can do better next matchday? Beat the Ballboy is free to play, link in bio.\n\n#NPFL #NigerianFootball #NaijaFootball",
+    x: "Matchday {md} is done. The Ballboy called {called} of {total} results. {topFan} Think you can call the next one? #NPFL",
+    ig: "Matchday {md} is done: the Ballboy called {called} of {total} results.\n\n{topFan}\n\nThink you can do better next matchday? Call It is free to play, link in bio.\n\n#NPFL #NigerianFootball #NaijaFootball",
   },
 } as const;
 

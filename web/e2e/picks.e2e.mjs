@@ -1,8 +1,8 @@
 // Stage 5 end-to-end test. Run by supabase/tests/run_e2e.sh against a
 // throwaway local stack, never the real project.
 //
-// A fan signs up and picks Home with an exact score; a guest taps Draw, is
-// sent to sign up and comes back with the pick saved; picks lock at kick-off
+// A fan signs up and picks Home with an exact score; a guest taps Draw
+// without an account, signs up from the bar and the pick is saved; picks lock at kick-off
 // (in the page and in the database); the admin enters the result and the
 // points match the formula; a correction rescores.
 import { execFileSync } from "node:child_process";
@@ -130,13 +130,14 @@ try {
     () => !document.querySelector('[aria-label="Your pick"] button[disabled]'),
   );
   await drawBtn.click();
-  await g.waitForURL(/\/login\?/);
-  check(
-    "guest sent to log in with the pick",
-    g.url().includes(`pick=${MATCH}%3Adraw`) || g.url().includes(`pick=${MATCH}:draw`),
-    g.url(),
-  );
-  await g.getByRole("link", { name: "Create an account" }).click();
+  // Guests pick first: the pick shows straight away, kept in the browser.
+  await g.getByText("Your pick: Draw").waitFor();
+  check("guest's pick shows without logging in", g.url() === `${BASE}/match/${MATCH}`, g.url());
+  const bar = g.getByText("1 pick kept on this device.", { exact: false });
+  await bar.waitFor();
+  check("guest sees the sign-up bar", (await bar.count()) === 1);
+  check("guest's pick is not in the database yet", pickOf("E2E Guest") === "", pickOf("E2E Guest"));
+  await g.getByRole("link", { name: "Sign up", exact: true }).click();
   await g.waitForURL(/\/signup\?/);
   // Next keeps the previous page alive but hidden, so scope to the sign-up form.
   const form = g.locator("form").filter({ has: g.getByRole("button", { name: "Create account" }) });
@@ -146,6 +147,7 @@ try {
   await form.getByLabel("Password (at least 8 characters)").fill("guest-password-1");
   await form.getByRole("button", { name: "Create account" }).click();
   await g.waitForURL(`${BASE}/match/${MATCH}`);
+  await g.getByText("Your 1 pick is saved to your account.").waitFor({ timeout: 15000 });
   check(
     "guest returned with the pick saved",
     pickOf("E2E Guest") === "draw:-:null",
@@ -226,7 +228,75 @@ try {
   );
   check(
     "leaderboard: The Ballboy is listed",
-    (await page.getByText("To beat", { exact: true }).count()) === 1,
+    (await page.getByText("Benchmark", { exact: true }).count()) === 1,
+  );
+  // The guest's Draw was worth 4 points: a Called It. Both fans are Founding Fans.
+  check(
+    "leaderboard: level, Called It and Founding Fan under the name",
+    /Trialist · 1 Called It · Founding Fan #\d+/.test((await first.textContent()) ?? ""),
+    await first.textContent(),
+  );
+
+  // --- 8. Recognition on the Me page (the guest, now signed in) ---------------
+  await g.goto(`${BASE}/me`);
+  await g.getByRole("heading", { name: "Your standing" }).waitFor();
+  const standing = (await g.locator("section", { hasText: "Your standing" }).textContent()) ?? "";
+  check(
+    "Me: level, points to the next level, Called It and Founding Fan",
+    standing.includes("Trialist") &&
+      standing.includes(`${20 - points(P.draw)} points to Squad Player`) &&
+      /Called It this season\s*1/.test(standing) &&
+      /Founding Fan #\d+/.test(standing),
+    standing.slice(0, 400),
+  );
+
+  // --- 9. Favourite club: the fan picks Remo Stars and joins its fans' table ---
+  await page.goto(`${BASE}/me`);
+  await page
+    .getByLabel("Your club (puts you in its fans' table)")
+    .selectOption({ label: "Remo Stars" });
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.getByText("Saved.").waitFor();
+  await page.goto(`${BASE}/leaderboard?tab=all&club=remo-stars`);
+  const clubTable = (await page.locator("tbody").textContent()) ?? "";
+  check(
+    "club table: only that club's fans (and The Ballboy)",
+    clubTable.includes("E2E Fan") &&
+      !clubTable.includes("E2E Guest") &&
+      clubTable.includes("Benchmark"),
+    clubTable.slice(0, 300),
+  );
+
+  // --- 10. Squads: the fan starts one, the guest joins by its link -------------
+  await page.goto(`${BASE}/me`);
+  await page.getByLabel("Squad name").fill("E2E Five");
+  await page.getByRole("button", { name: "Start a squad" }).click();
+  await page.waitForURL(/\/squad\/[0-9a-f]{8}$/);
+  const squadUrl = page.url();
+  check(
+    "squad created, its page opens",
+    await page
+      .getByRole("heading", { name: "E2E Five" })
+      .first()
+      .waitFor({ timeout: 10000 })
+      .then(() => true)
+      .catch(() => false),
+  );
+  await g.goto(squadUrl);
+  await g.getByRole("button", { name: "Join E2E Five" }).click();
+  await g.getByRole("button", { name: "Leave squad" }).waitFor();
+  const squadTable = (await g.locator("tbody").textContent()) ?? "";
+  check(
+    "squad table lists both members and The Ballboy",
+    squadTable.includes("E2E Fan") &&
+      squadTable.includes("E2E Guest") &&
+      squadTable.includes("Benchmark"),
+    squadTable.slice(0, 300),
+  );
+  check(
+    // The page streams, so the status is 200 but the not-found page is shown.
+    "a squad code that doesn't exist shows Not found",
+    /Page not found/.test(await (await fetch(`${BASE}/squad/00000000`)).text()),
   );
 } catch (e) {
   console.error(e);

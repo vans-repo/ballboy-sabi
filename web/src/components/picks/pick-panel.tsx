@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 
 import { PickButtons, type PickTarget } from "@/components/picks/pick-buttons";
+import { ShareMenu } from "@/components/share-menu";
 import { type MyPick, usePicks } from "@/lib/picks-store";
 import { useNow } from "@/lib/use-now";
 
@@ -27,10 +27,11 @@ export function PickPanel({
 }) {
   const { ready, viewer, picks } = usePicks();
   const now = useNow();
-  const mine = picks[target.matchId];
+  const locked = now !== null && Date.parse(target.kickoff) <= now;
+  // A guest's browser-kept pick only matters until kick-off; it never scores.
+  const mine = viewer || !locked ? picks[target.matchId] : undefined;
   const [home, setHome] = useState<string>("");
   const [away, setAway] = useState<string>("");
-  const locked = now !== null && Date.parse(target.kickoff) <= now;
   const g = (v: string) => (v === "" ? null : Number.parseInt(v, 10));
 
   if (locked) {
@@ -106,18 +107,22 @@ export function PickPanel({
           <>
             Your pick: <span className="font-medium text-foreground">{describe(mine, labels)}</span>
             . You can change it until kick-off.
+            {!viewer && " It's kept on this device until you sign up."}
           </>
         ) : ready && !viewer ? (
-          <>
-            <Link href="/login" className="text-ink underline underline-offset-2">
-              Log in
-            </Link>{" "}
-            to play Beat the Ballboy. Free, no money involved.
-          </>
+          "Pick now and sign up after. Free to play."
         ) : (
           "Points become final at kick-off."
         )}
       </p>
+      {mine && (
+        <ShareMenu
+          label="Challenge a friend"
+          className="mt-3"
+          message={`I've called ${labels.home} v ${labels.away} on Call It. Think you know the NPFL better? Make your pick, it's free.`}
+          path={`/match/${target.matchId}`}
+        />
+      )}
     </div>
   );
 }

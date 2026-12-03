@@ -892,3 +892,51 @@ what was decided and why. Newest stage at the bottom.
        are set. The webhook needs a secret derived from `APPROVAL_SECRET` and
        ignores every chat but the owner's. Edits are replies starting "X:" or
        "IG:".
+160. **Call It, recognition, clubs and squads (marketing groundwork):**
+     - **Name:** the game is Call It; the Ballboy stays as the benchmark on
+       the leaderboard and cards, not the finish line. Old database comments
+       keep the old name (migrations are never edited).
+     - **Guest picks:** kept in `localStorage` until sign-up or log-in, then
+       saved by `claimGuestPicks` (picks the account already has win; closed
+       matches are skipped). They never score as a guest. Confirming an email
+       on another device loses them, which is accepted.
+     - **Recognition:** computed by `player_stats(season)` in SQL, never
+       stored, so a corrected result corrects everything. Founding Fan
+       numbers count fans only, in sign-up order; banned fans drop out. The
+       picking run only reads picks on matches that have kicked off, and the
+       matchday in progress counts once the fan has picked in it. Levels use
+       all-time points so they never go down.
+     - **Called It:** a correct pick worth 4 or more points (the Ballboy gave
+       it under 30%). Defined by points, which fans see on the buttons.
+     - **Squads:** no API access to the tables; fans use `create_squad`,
+       `join_squad` and `leave_squad`. The code is the invitation, and a
+       squad page shows only names and points that are already public on the
+       leaderboard. Limits: 10 squads started and 20 joined per fan, 200
+       members per squad. The last member out closes the squad.
+     - **Club tables:** a filter on the leaderboard by `favourite_team_id`
+       (public, in `public_profiles`).
+
+161. **Leaning towards curious newcomers:** the bigger audience is people who
+     don't follow the NPFL yet, so the site explains each match where they
+     pick it.
+     - **Context on match cards, before kick-off only:** table place, a trend
+       arrow, last five, and one fact line. After kick-off the card keeps the
+       score and the Ballboy's mark, so the form strip never includes the
+       match itself.
+     - **Fact line:** the strongest of the clubs' runs (three or more),
+       standout home or away records (three or more games), and this
+       season's earlier meeting. Nothing until there's something real to say.
+     - **Trend arrow:** places moved since the latest matchday with results,
+       re-ranked by points, goal difference and goals scored (no head-to-head).
+       Close enough for an arrow.
+     - **Club snapshot:** the browser's built-in popover, so no extra
+       JavaScript and it closes by tapping outside or Escape. The card is one
+       big link to the match page, with the club buttons, picks and share
+       sitting above it.
+     - **After-picking summary:** what the fan backed, this season's
+       home/draw/away split (from 10 results), and how many picks go against
+       the Ballboy's favourite, which teaches how points work.
+     - **Guide page** `/new-to-the-npfl`: every number comes from the site's
+       data or config (clubs, matchdays, places that qualify or go down, home
+       advantage since 2021/22, named derbies). Not a nav tab: the five tabs
+       stay for regular players; newcomers reach it from the banner and footer.

@@ -6,9 +6,11 @@ import { Countdown } from "@/components/countdown";
 import { LeagueTable } from "@/components/league-table";
 import { AdirePattern } from "@/components/adire";
 import { MatchCard } from "@/components/match-card";
+import { seasonForm } from "@/lib/club-context";
 import { MotwCard } from "@/components/motw-card";
 import { MyPicks } from "@/components/picks/my-picks";
 import { MyPoints, PickProgress } from "@/components/picks/progress";
+import { WelcomeBanner } from "@/components/picks/welcome-banner";
 import { Empty, Section } from "@/components/section";
 import { SUBSTACK_URL } from "@/config/site";
 import { CACHE_TAGS } from "@/lib/cache-tags";
@@ -26,7 +28,7 @@ import { categorise, categoryLabel, pickFor } from "@/lib/news-category";
 import { getLatestPosts } from "@/lib/substack";
 import { weekNumbers } from "@/lib/week-numbers";
 import { renderTime } from "@/lib/time";
-import { currentMatchday, isUpcoming } from "@/lib/football";
+import { ballboyRecord, currentMatchday, isUpcoming } from "@/lib/football";
 import { formatDay, formatShortDate, formatTime, pct } from "@/lib/format";
 import { currentMotw } from "@/lib/motw";
 
@@ -66,6 +68,7 @@ async function HomeContent() {
     return { cat, img: pickFor(h.url, pool) };
   };
   const season = ctx.matches.filter((m) => m.seasonId === ctx.current.id);
+  const sf = seasonForm(season, table);
   const md = currentMatchday(season, now);
   const fixtures = season.filter((m) => m.matchday === md);
   const nextKickoff = fixtures
@@ -76,7 +79,7 @@ async function HomeContent() {
   const mini = table.length <= 8 ? table : [...table.slice(0, 5), ...table.slice(-3)];
   const open = fixtures.filter((m) => isUpcoming(m, now) && latest[m.id]).map((m) => m.id);
 
-  // Beat the Ballboy: the latest matchday with scored picks.
+  // Call It: the latest matchday with scored picks.
   const pastDays = [
     ...new Set(
       season
@@ -108,6 +111,10 @@ async function HomeContent() {
 
   return (
     <>
+      <WelcomeBanner
+        record={ballboyRecord(ctx.matches, frozen)}
+        href={md !== null ? `/pick-all?md=${md}` : "/fixtures"}
+      />
       <div className="mb-8 grid gap-4 lg:grid-cols-2">
         {md !== null && (
           <section
@@ -167,6 +174,7 @@ async function HomeContent() {
                       now={now}
                       pickable
                       table={table}
+                      seasonForm={sf}
                     />
                   </li>
                 ))}
@@ -178,7 +186,7 @@ async function HomeContent() {
         </div>
 
         <div>
-          <Section title="Beat the Ballboy">
+          <Section title="Call It">
             {strip ? (
               <Link
                 href="/leaderboard?tab=matchday"
