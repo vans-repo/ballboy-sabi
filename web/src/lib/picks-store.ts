@@ -40,6 +40,34 @@ export function usePicks(): PicksState {
   );
 }
 
+// --- Guest picks ------------------------------------------------------------
+// A guest's picks live in this browser until they sign up or log in; then
+// GuestPicks (in the layout) saves them to the account and clears them here.
+const GUEST_KEY = "guest-picks";
+
+export function readGuestPicks(): Record<string, MyPick> {
+  try {
+    const v = JSON.parse(localStorage.getItem(GUEST_KEY) ?? "{}");
+    return v && typeof v === "object" ? v : {};
+  } catch {
+    return {};
+  }
+}
+
+export function writeGuestPick(matchId: string, pick: MyPick) {
+  try {
+    localStorage.setItem(GUEST_KEY, JSON.stringify({ ...readGuestPicks(), [matchId]: pick }));
+  } catch {
+    // Private mode or storage blocked: the pick still shows until the page closes.
+  }
+}
+
+export function clearGuestPicks() {
+  try {
+    localStorage.removeItem(GUEST_KEY);
+  } catch {}
+}
+
 /** Points for a correct pick with probability p: round(1/p), from 1 to 10. */
 export function pickPoints(p: number): number {
   if (!(p > 0)) return 10;

@@ -5,10 +5,10 @@ import { X_HANDLE } from "@/config/site";
  * and the Ballboy. Plain English, no betting words.
  */
 export const SHARE_SIGNOFF =
-  "Beat the Ballboy: the free NPFL predictions game by That Naija Ballboy (@NaijaBallboy). #NPFL";
+  "Call It: the free NPFL predictions game by That Naija Ballboy (@NaijaBallboy). #NPFL";
 
 /** On X the "via @NaijaBallboy" credit is added by X, so the handle isn't repeated. */
-const X_SIGNOFF = "Beat the Ballboy, the free NPFL predictions game.";
+const X_SIGNOFF = "Call It, the free NPFL predictions game.";
 
 /** The full post for apps that take text: message, sign-off, link. */
 export function shareText(message: string, url: string): string {
@@ -57,6 +57,6 @@ export function matchShareMessage(
   if (m.status === "abandoned") return `${teams} was abandoned.`;
   if (o.locked) return `${teams} is under way.`;
   if (o.upcoming)
-    return `${teams}, ${o.when}.${o.oneToWatch ? " One To Watch 🔥" : ""} Who wins? Make your pick and see if you can beat the Ballboy.`;
+    return `${teams}, ${o.when}.${o.oneToWatch ? " One To Watch 🔥" : ""} Who wins? Make your pick in Call It.`;
   return `${teams}.`;
 }

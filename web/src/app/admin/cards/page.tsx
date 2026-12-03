@@ -1,10 +1,22 @@
 import { Card, PageTitle, Section } from "@/components/section";
 import { requireAdmin } from "@/lib/admin/guard";
 import { getContext } from "@/lib/data/context";
-import { adminCardList, cardData, cardVersion, FORMATS, type Format } from "@/lib/match-cards";
+import {
+  adminCardList,
+  cardData,
+  cardVersion,
+  FORMATS,
+  isMatchdayCard,
+  type Format,
+} from "@/lib/match-cards";
 import { cardHalves } from "@/lib/team-colours";
 
-const LABEL = { preview: "Preview", result: "Result", "matchday-summary": "Matchday summary" };
+const LABEL = {
+  preview: "Preview",
+  result: "Result",
+  "matchday-summary": "Matchday summary",
+  "matchday-honours": "Matchday Honours",
+};
 
 /** Every match card for the next matchday and the last one, in both sizes, to check on a phone. */
 export default async function AdminCardsPage() {
@@ -26,15 +38,14 @@ export default async function AdminCardsPage() {
       )}
       {rows.map(({ type, id, d }) => {
         if (!d) return null;
-        const title =
-          d.type === "matchday-summary" ? `Matchday ${d.md}` : `${d.home.name} v ${d.away.name}`;
-        const clash = d.type !== "matchday-summary" ? cardHalves(d.home, d.away).away.clash : null;
+        const title = isMatchdayCard(d) ? `Matchday ${d.md}` : `${d.home.name} v ${d.away.name}`;
+        const clash = !isMatchdayCard(d) ? cardHalves(d.home, d.away).away.clash : null;
         const v = cardVersion(d);
         return (
           <Section key={`${type}-${id}`} title={`${LABEL[type]}: ${title}`}>
             {clash && (
               <p className="mb-2 text-sm text-muted-foreground">
-                Colour clash: {d.type !== "matchday-summary" && ctx.teams.get(d.away.id)?.name}{" "}
+                Colour clash: {!isMatchdayCard(d) && ctx.teams.get(d.away.id)?.name}{" "}
                 {clash === "secondary" ? "uses its second colour" : "uses navy"} on this card.
               </p>
             )}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { PickButtons, type PickTarget } from "@/components/picks/pick-buttons";
+import { ShareMenu } from "@/components/share-menu";
 import { Button } from "@/components/ui/button";
 import { usePicks } from "@/lib/picks-store";
 
@@ -33,20 +34,10 @@ function Badge({ t }: { t: SheetItem["home"] }) {
 
 /** Steps through the matchday's open matches one at a time. */
 export function PickAllSheet({ items, md }: { items: SheetItem[]; md: number }) {
-  const { ready, viewer, picks } = usePicks();
+  const { picks } = usePicks();
   const [i, setI] = useState(0);
   const done = items.filter((m) => picks[m.matchId]).length;
 
-  if (ready && !viewer) {
-    return (
-      <div className="rounded-xl bg-surface p-4">
-        <p>Log in to make your picks. It&apos;s free, and there&apos;s no money involved.</p>
-        <Button asChild className="mt-3">
-          <Link href={`/login?next=${encodeURIComponent(`/pick-all?md=${md}`)}`}>Log in</Link>
-        </Button>
-      </div>
-    );
-  }
   if (items.length === 0)
     return (
       <p className="rounded-xl bg-surface p-4 text-sm text-muted-foreground">
@@ -62,6 +53,14 @@ export function PickAllSheet({ items, md }: { items: SheetItem[]; md: number }) 
         <p className="mt-1 text-sm text-muted-foreground">
           You can change any pick until its match kicks off.
         </p>
+        {done > 0 && (
+          <ShareMenu
+            label="Challenge a friend"
+            className="mt-3"
+            message={`I've made my Matchday ${md} picks on Call It. Think you know the NPFL better? Make yours, it's free.`}
+            path={`/pick-all?md=${md}`}
+          />
+        )}
         <div className="mt-4 flex gap-2">
           <Button variant="secondary" onClick={() => setI(0)}>
             Review picks

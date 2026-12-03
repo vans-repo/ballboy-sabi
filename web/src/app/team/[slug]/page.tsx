@@ -178,6 +178,17 @@ async function TeamProfile({ slug }: { slug: string }) {
             ) : (
               <Empty>No upcoming match.</Empty>
             )}
+            <p className="mt-3 text-sm">
+              <Link
+                href={`/leaderboard?tab=season&club=${team.slug}`}
+                className="text-ink underline underline-offset-2"
+              >
+                {team.name} fans&apos; table
+              </Link>{" "}
+              <span className="text-muted-foreground">
+                Choose {team.name} as your club to join it.
+              </span>
+            </p>
           </Section>
 
           <Section title="Records since 2021/22">

@@ -1,7 +1,7 @@
 # That Naija Ballboy: NPFL predictions
 
 A free, mobile-first site with data-driven NPFL match predictions and the
-*Beat the Ballboy* prediction game. Free to play. No money involved, ever.
+*Call It* prediction game (it used to be called Beat the Ballboy). Free to play. No money involved, ever.
 
 | Folder | What it holds |
 | --- | --- |
@@ -200,6 +200,24 @@ approves expires after 24 hours. Caption wording lives in
 - [ ] In Vercel, add `APPROVAL_EMAIL` and `APPROVAL_SECRET` (a long random
   string), then redeploy.
 - [ ] Later, for Telegram: follow `docs/telegram-setup.md`.
+
+### Call It: guest picks, recognition, clubs and squads (December 2026)
+
+The game is now called **Call It**. Guests can pick without an account
+(their picks stay in the browser and are saved when they sign up or log
+in). New visitors see a home banner with the Ballboy's live record, and
+there's a "Challenge a friend" button after picking.
+
+Players are recognised all season (`web/src/config/recognition.ts`):
+levels that rise with all-time points and never drop, Called It (a right
+pick worth 4+ points), a picking run, the fresh matchday table, and a
+Founding Fan mark for the first 100 fans. The **Matchday Honours** card
+(top five and every Called It) joins the summary approval batch. Fans can
+choose a favourite club (club fans' tables on the leaderboard and team
+pages) and start **squads**: private tables shared by link, at `/squad/<code>`.
+
+- [ ] Run `supabase/migrations/20261204000100_recognition_clubs_squads.sql`
+  in the SQL Editor before merging.
 
 Free tiers only: Vercel Hobby (non-commercial, so ads and sponsors stay
 off), Supabase Free, GitHub Actions free minutes, Brevo Free (300 emails a day).

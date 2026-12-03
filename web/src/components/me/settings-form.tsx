@@ -8,9 +8,13 @@ import { Button } from "@/components/ui/button";
 export function SettingsForm({
   displayName,
   emailOptIn,
+  favouriteTeamId,
+  clubs,
 }: {
   displayName: string;
   emailOptIn: boolean;
+  favouriteTeamId: string | null;
+  clubs: { id: string; name: string }[];
 }) {
   const [state, action, pending] = useActionState(saveSettings, undefined);
   return (
@@ -25,6 +29,21 @@ export function SettingsForm({
           required
           className="h-11 rounded-lg border bg-background px-3 text-base"
         />
+      </label>
+      <label className="grid gap-1 text-sm">
+        Your club (puts you in its fans&apos; table)
+        <select
+          name="favourite_team_id"
+          defaultValue={favouriteTeamId ?? ""}
+          className="h-11 rounded-lg border bg-background px-3 text-base"
+        >
+          <option value="">No club</option>
+          {clubs.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
       </label>
       <label className="flex min-h-11 items-center gap-3 text-sm">
         <input

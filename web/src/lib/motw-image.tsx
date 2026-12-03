@@ -299,7 +299,7 @@ function Poster({ w }: { w: Motw }) {
           <div
             style={{ display: "flex", fontSize: 34, fontWeight: 600, padding: `26px ${pad}px 0` }}
           >
-            {`${whenText(w)} · Can you beat the Ballboy?`}
+            {`${whenText(w)} · Can you call it?`}
           </div>
         </div>
       )}
@@ -380,7 +380,7 @@ function Poster({ w }: { w: Motw }) {
           <div
             style={{ display: "flex", fontSize: 34, fontWeight: 600, padding: `40px ${pad}px 0` }}
           >
-            Can you beat the Ballboy next matchday?
+            Think you can call the next matchday?
           </div>
         </div>
       )}

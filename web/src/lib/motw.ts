@@ -22,7 +22,7 @@ import { pct } from "@/lib/format";
  *   2. No Upset Alert: the closest match (smallest home/away gap).
  *   3. No matches this week: "The Ballboy's week", the last matchday's
  *      record and the top two in the table.
- *   4. No data at all (pre-season): a plain "Beat the Ballboy" poster.
+ *   4. No data at all (pre-season): a plain "Call It" poster.
  *
  * The admin can choose a match instead of 1 or 2 (site_settings.motw_override).
  * Each week has its own key (md15, recap14, start), so share links and the
@@ -177,7 +177,7 @@ export function motwPostText(w: Motw, withRead = false): string {
     const teams = `${w.home.name} v ${w.away.name}`;
     if (!withRead) {
       const tag = w.label === "upset" ? " One To Watch 🔥" : "";
-      return `Match of the Week: ${teams}.${tag} Make your pick and see if you can beat the Ballboy.`;
+      return `Match of the Week: ${teams}.${tag} Make your pick in Call It.`;
     }
     const line =
       w.label === "upset"
@@ -186,11 +186,11 @@ export function motwPostText(w: Motw, withRead = false): string {
           ? `Closest call of Matchday ${w.md}: ${pct(w.p.p_home)} home, ${pct(w.p.p_draw)} draw, ${pct(w.p.p_away)} away.`
           : `${pct(w.p.p_home)} home, ${pct(w.p.p_draw)} draw, ${pct(w.p.p_away)} away.`;
     const why = w.p.reasons[0] ? ` ${w.p.reasons[0]}.` : "";
-    return `Match of the Week: ${teams}. ${line}${why} Can you beat the Ballboy?`;
+    return `Match of the Week: ${teams}. ${line}${why} Can you call it?`;
   }
   if (w.kind === "recap")
     return `The Ballboy's week: ${w.right} of ${w.total} Matchday ${w.md} results called right. Can you do better?`;
-  return `Beat the Ballboy: the free NPFL predictions game on ${SITE_NAME}.`;
+  return `Call It: the free NPFL predictions game on ${SITE_NAME}.`;
 }
 
 /** One click: X opens with the text and link filled in, and shows the link card. */

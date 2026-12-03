@@ -158,7 +158,7 @@ export function MotwCard({ w }: { w: Motw }) {
           </>
         ) : (
           <span className="font-heading text-3xl leading-tight font-extrabold uppercase">
-            Beat the Ballboy
+            Call It
           </span>
         )}
       </div>

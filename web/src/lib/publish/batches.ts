@@ -154,7 +154,11 @@ export async function planBatches(now: number, used: Set<string>): Promise<Plan[
       plans.push({
         kind: "summary",
         matchdayId: mdId,
-        cards: [{ type: "matchday-summary", id: mdId }],
+        // The honours card drops out by itself when no fan scored (cardUrls skips it).
+        cards: [
+          { type: "matchday-summary", id: mdId },
+          { type: "matchday-honours", id: mdId },
+        ],
         caption_x: fill(CAPTIONS.summary.x, vars),
         caption_ig: fill(CAPTIONS.summary.ig, vars),
       });

@@ -70,7 +70,7 @@ async function matchTitle(id: string): Promise<Metadata | null> {
     : "";
   return {
     title: `${home} vs ${away} prediction`,
-    description: `${home} vs ${away} prediction (${where}).${chances} Likely scores, form and head-to-head. Free to play: beat the Ballboy.`,
+    description: `${home} vs ${away} prediction (${where}).${chances} Likely scores, form and head-to-head. Free to play: Call It.`,
     alternates: { canonical },
   };
 }

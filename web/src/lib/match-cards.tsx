@@ -10,6 +10,7 @@ import { LOGO_PATH, LOGO_VIEWBOX } from "@/components/logo";
 import { KIT_PATTERNS, kitTexture } from "@/config/kits";
 import { FREE_SHORT, SITE_NAME } from "@/config/site";
 import {
+  getCalledIt,
   getFrozenPredictions,
   getLatestPredictions,
   getLeaderboard,
@@ -30,12 +31,13 @@ import manifest from "../../public/cards/logos/manifest.json";
  *   preview           before kick-off: the chances bar and the most likely result
  *   result            after the match: the score, what the Ballboy said, Called it / Missed it
  *   matchday-summary  "6 of 9 called" for a matchday, plus its top fan
+ *   matchday-honours  the matchday's top fans and everyone who made a Called It
  *
  * Each comes in two sizes: x (1600×900) and ig (1080×1350, portrait).
  * Served at /api/cards/<type>/<id>?format=x|ig. No betting words, ever.
  */
 
-export const CARD_TYPES = ["preview", "result", "matchday-summary"] as const;
+export const CARD_TYPES = ["preview", "result", "matchday-summary", "matchday-honours"] as const;
 export type CardType = (typeof CARD_TYPES)[number];
 export const FORMATS = { x: { width: 1600, height: 900 }, ig: { width: 1080, height: 1350 } };
 export type Format = keyof typeof FORMATS;
@@ -60,7 +62,18 @@ type SummaryCard = {
   results: { home: Team; away: Team; hg: number; ag: number; called: boolean }[];
   topFan: { name: string; points: number } | null;
 };
-export type CardData = MatchCard | SummaryCard;
+type HonoursCard = {
+  type: "matchday-honours";
+  md: number;
+  top: { rank: number; name: string; points: number }[];
+  ballboy: number | null;
+  calledIt: { name: string; count: number }[];
+};
+export type CardData = MatchCard | SummaryCard | HonoursCard;
+
+/** Cards for a whole matchday (id = matchday id) rather than one match. */
+export const isMatchdayCard = (d: CardData): d is SummaryCard | HonoursCard =>
+  d.type === "matchday-summary" || d.type === "matchday-honours";
 
 /**
  * The data behind a card, or null when there's nothing honest to show
@@ -69,6 +82,20 @@ export type CardData = MatchCard | SummaryCard;
  */
 export async function cardData(type: CardType, id: string): Promise<CardData | null> {
   const ctx = await getContext();
+  if (type === "matchday-honours") {
+    const ms = ctx.matches.filter((m) => m.matchdayId === id);
+    if (!ms.length) return null;
+    const rows = await getLeaderboard("matchday", id);
+    const fans = rows.filter((r) => !r.isBallboy && r.points > 0);
+    if (!fans.length) return null; // nobody has scored: nothing to honour
+    return {
+      type,
+      md: ms[0].matchday ?? 0,
+      top: fans.slice(0, 5).map((r, i) => ({ rank: i + 1, name: r.name, points: r.points })),
+      ballboy: rows.find((r) => r.isBallboy)?.points ?? null,
+      calledIt: await getCalledIt(ms.map((m) => m.id)),
+    };
+  }
   if (type === "matchday-summary") {
     const ms = ctx.matches.filter((m) => m.matchdayId === id);
     if (!ms.length) return null;
@@ -576,7 +603,131 @@ function SummaryImage({ d, l }: { d: SummaryCard; l: L }) {
           </div>
         </div>
       )}
-      <Footer l={l} text="Can you beat the Ballboy next matchday?" />
+      <Footer l={l} text="Think you can call the next matchday?" />
+    </div>
+  );
+}
+
+/** Matchday Honours: the top five of the matchday's fresh table and every Called It. */
+function HonoursImage({ d, l }: { d: HonoursCard; l: L }) {
+  const x = l.width > l.height;
+  const MAX_NAMES = x ? 14 : 18;
+  const names = d.calledIt
+    .slice(0, MAX_NAMES)
+    .map((c) => (c.count > 1 ? `${c.name} ×${c.count}` : c.name));
+  const more = d.calledIt.length - names.length;
+  const heading = (text: string) => (
+    <div
+      style={{
+        display: "flex",
+        fontSize: l.body * 1.2,
+        fontWeight: 800,
+        color: GOLD,
+        marginBottom: 10,
+      }}
+    >
+      {text}
+    </div>
+  );
+  return (
+    <div style={root}>
+      <TopBand l={l} right={`NPFL · MATCHDAY ${d.md}`} />
+      <div
+        style={{
+          display: "flex",
+          padding: `${l.pad * 0.5}px ${l.pad}px`,
+          background: GOLD,
+          color: NAVY,
+          fontSize: x ? 120 : 130,
+          fontWeight: 800,
+          lineHeight: 0.9,
+        }}
+      >
+        MATCHDAY HONOURS
+      </div>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: x ? "row" : "column",
+          flex: 1,
+          gap: l.pad * 0.8,
+          padding: `${l.pad * 0.6}px ${l.pad}px`,
+        }}
+      >
+        <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+          {heading("TOP OF THE MATCHDAY")}
+          {d.top.map((r) => (
+            <div
+              key={r.rank}
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                background: SURFACE,
+                borderRadius: 12,
+                padding: "8px 18px",
+                marginBottom: 8,
+                borderLeft: `8px solid ${r.rank === 1 ? GOLD : WHITE}`,
+                fontSize: l.body * 1.2,
+                fontWeight: 600,
+              }}
+            >
+              <div style={{ display: "flex" }}>{`${r.rank}. ${r.name}`}</div>
+              <div style={{ display: "flex", color: GOLD }}>{`${r.points} pts`}</div>
+            </div>
+          ))}
+          {d.ballboy !== null && (
+            <div
+              style={{ display: "flex", fontFamily: INTER, fontSize: l.body * 0.75, marginTop: 4 }}
+            >
+              {`The Ballboy scored ${d.ballboy}.`}
+            </div>
+          )}
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+          {heading("CALLED IT")}
+          <div
+            style={{
+              display: "flex",
+              fontFamily: INTER,
+              fontSize: l.body * 0.75,
+              marginBottom: 12,
+            }}
+          >
+            Right about a result the Ballboy gave under 30%.
+          </div>
+          {names.length ? (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+              {names.map((n) => (
+                <div
+                  key={n}
+                  style={{
+                    display: "flex",
+                    background: SURFACE,
+                    border: `2px solid ${GOLD}`,
+                    borderRadius: 999,
+                    padding: "4px 16px",
+                    fontSize: l.body * 1.05,
+                    fontWeight: 600,
+                  }}
+                >
+                  {n}
+                </div>
+              ))}
+              {more > 0 && (
+                <div style={{ display: "flex", padding: "4px 8px", fontSize: l.body * 1.05 }}>
+                  {`and ${more} more`}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div style={{ display: "flex", fontFamily: INTER, fontSize: l.body * 0.85 }}>
+              No long shots came in this time.
+            </div>
+          )}
+        </div>
+      </div>
+      <Footer l={l} text="Every matchday starts at zero. Call the next one." />
     </div>
   );
 }
@@ -596,7 +747,7 @@ const root = {
  * URIs: no network fetch while drawing (next/og refuses local addresses).
  */
 async function logoFiles(d: CardData): Promise<Files> {
-  if (d.type === "matchday-summary") return {};
+  if (isMatchdayCard(d)) return {};
   const names = [d.home, d.away].flatMap((t) =>
     ["primary", "secondary", "white"].map((c) => `${t.slug}-${c}.png`),
   );
@@ -631,7 +782,9 @@ export async function cardImage(d: CardData, format: Format, init: ResponseInit 
   const l = layout(format);
   const files = await logoFiles(d);
   return new ImageResponse(
-    d.type === "matchday-summary" ? (
+    d.type === "matchday-honours" ? (
+      <HonoursImage d={d} l={l} />
+    ) : d.type === "matchday-summary" ? (
       <SummaryImage d={d} l={l} />
     ) : (
       <MatchCardImage d={d} l={l} files={files} />
@@ -664,7 +817,12 @@ export async function adminCardList() {
     cards: [
       ...pick("preview", upcoming, nextMd),
       ...pick("result", played, lastMd),
-      ...(lastId ? [{ type: "matchday-summary" as const, id: lastId }] : []),
+      ...(lastId
+        ? [
+            { type: "matchday-summary" as const, id: lastId },
+            { type: "matchday-honours" as const, id: lastId },
+          ]
+        : []),
     ],
   };
 }

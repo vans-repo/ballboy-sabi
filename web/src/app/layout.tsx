@@ -3,6 +3,7 @@ import { Barlow_Condensed, Inter } from "next/font/google";
 import { Suspense } from "react";
 
 import { SiteAnalytics } from "@/components/site-analytics";
+import { GuestPicks } from "@/components/picks/guest-picks";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { BottomTabs, SideNav } from "@/components/site-nav";
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
     template: `%s · ${SITE_NAME}`,
   },
   description:
-    "NPFL predictions for every Nigeria Premier Football League match: Home, Draw and Away percentages, likely scores, fixtures, results and the table. Play Beat the Ballboy free.",
+    "NPFL predictions for every Nigeria Premier Football League match: Home, Draw and Away percentages, likely scores, fixtures, results and the table. Play Call It free.",
   alternates: { canonical: "/" },
   // Google Search Console: the content of the "HTML tag" verification method.
   verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
@@ -76,6 +77,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className="flex min-w-0 flex-1 flex-col">
             <SiteHeader />
             <div id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 md:px-8 md:py-7">
+              <Suspense>
+                <GuestPicks />
+              </Suspense>
               {children}
             </div>
             <SiteFooter />

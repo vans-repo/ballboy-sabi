@@ -71,7 +71,7 @@ export async function buildRecap(md: number, now: number): Promise<Recap | null>
     );
     posts.push(
       fit(
-        `Matchday ${md}: the Ballboy's most likely result came in ${right}/${scored.length}. Always picking home: ${home}/${scored.length}. Can you beat the Ballboy? ${site}`,
+        `Matchday ${md}: the Ballboy's most likely result came in ${right}/${scored.length}. Always picking home: ${home}/${scored.length}. Think you can call more? ${site}`,
       ),
     );
   }
@@ -112,7 +112,7 @@ export async function buildRecap(md: number, now: number): Promise<Recap | null>
     );
   }
 
-  // Beat the Ballboy.
+  // Call It.
   const mdId = day.find((m) => m.matchdayId)?.matchdayId;
   if (mdId) {
     const rows = await getLeaderboard("matchday", mdId);
@@ -122,11 +122,11 @@ export async function buildRecap(md: number, now: number): Promise<Recap | null>
       const beat = fans.filter((r) => r.points > ballboy.points).length;
       const avg = fans.reduce((a, r) => a + r.points, 0) / fans.length;
       notes.push(
-        `- **Beat the Ballboy:** The Ballboy scored ${ballboy.points}. Fans averaged ${avg.toFixed(1)}; ${beat} of ${fans.length} beat it. Top score: ${fans[0].name} with ${fans[0].points}.`,
+        `- **Call It:** The Ballboy scored ${ballboy.points}. Fans averaged ${avg.toFixed(1)}; ${beat} of ${fans.length} scored more. Top score: ${fans[0].name} with ${fans[0].points}.`,
       );
       posts.push(
         fit(
-          `${beat} of ${fans.length} fans beat The Ballboy on Matchday ${md}. Top score: ${fans[0].name} with ${fans[0].points} points. Free to play: ${site}/pick-all`,
+          `${beat} of ${fans.length} fans outscored The Ballboy on Matchday ${md}. Top score: ${fans[0].name} with ${fans[0].points} points. Free to play: ${site}/pick-all`,
         ),
       );
     }

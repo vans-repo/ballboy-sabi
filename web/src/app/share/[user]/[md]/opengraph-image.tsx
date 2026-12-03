@@ -5,7 +5,7 @@ import { ordinal } from "@/lib/format";
 import { GOLD, OG_SIZE, OgFrame, ogFonts, SURFACE } from "@/lib/og";
 import { matchdayCard } from "@/lib/share";
 
-export const alt = "A fan's Beat the Ballboy score for one matchday";
+export const alt = "A fan's Call It score for one matchday";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
@@ -17,7 +17,7 @@ export default async function Image({ params }: { params: Promise<{ user: string
   if (!card) return new ImageResponse(<OgFrame footer={FREE_SHORT}> </OgFrame>, { ...size, fonts });
   const beat = card.ballboy ? card.me.points - card.ballboy.points : null;
   return new ImageResponse(
-    <OgFrame footer={`Beat the Ballboy · ${card.season} · ${FREE_SHORT}`}>
+    <OgFrame footer={`Call It · ${card.season} · ${FREE_SHORT}`}>
       <div
         style={{ display: "flex", fontSize: 56, fontWeight: 800 }}
       >{`${card.name}'s Matchday ${card.md}`}</div>
@@ -49,7 +49,7 @@ export default async function Image({ params }: { params: Promise<{ user: string
           {card.ballboy && (
             <div style={{ display: "flex", color: beat! > 0 ? GOLD : "white" }}>
               {beat! > 0
-                ? `Beat The Ballboy by ${beat}`
+                ? `${beat} more than The Ballboy`
                 : beat === 0
                   ? "Level with The Ballboy"
                   : `The Ballboy scored ${card.ballboy.points}`}

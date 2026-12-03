@@ -7,6 +7,7 @@
 // expired batch can't be approved; captions with a banned word fail the batch.
 import { execFileSync } from "node:child_process";
 import { createHmac } from "node:crypto";
+import { writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -75,7 +76,7 @@ sql(`
   run as (insert into public.model_runs (trigger, status) values ('manual', 'done') returning id),
   fx(h, a, days, ph, pd, pa) as (values
     ('Sunshine Stars', 'MFM', -1, 0.52, 0.27, 0.21),
-    ('Lobi Stars', 'Heartland', 1, 0.44, 0.30, 0.26)),
+    ('Lobi Stars', 'Heartland', 1, 0.44, 0.24, 0.32)),
   m as (insert into public.matches (season_id, matchday_id, home_team_id, away_team_id, kickoff_at, kickoff_time_confirmed)
         select s.id, d.id, (select id from public.teams where name = fx.h), (select id from public.teams where name = fx.a),
                now() + fx.days * interval '1 day', true
@@ -234,6 +235,9 @@ try {
 
   // --- 4. A banned word fails the batch; the summary is edited and approved in admin
   sql(`update public.teams set name = 'Banker Heartland' where name = 'Heartland'`);
+  // The admin calls the draw (24%: worth 4 points, so a Called It) before it's played.
+  sql(`insert into public.picks (user_id, match_id, outcome)
+       select id, '${upcoming}', 'draw' from public.profiles where display_name = 'E2E Admin'`);
   sql(
     `update public.matches set status = 'played', home_goals = 1, away_goals = 1 where id = '${upcoming}'`,
   );
@@ -252,6 +256,26 @@ try {
   );
   const [summaryId, summaryStatus] = batch("kind = 'summary'");
   check("The finished matchday gets a summary batch", summaryStatus === "pending", summaryStatus);
+  check(
+    "The summary batch carries the Matchday Honours card",
+    sql(`select cards::text from public.publish_batches where id = '${summaryId}'`).includes(
+      "matchday-honours",
+    ),
+  );
+  const mdId = sql(`select id from public.matchdays where number = ${md}`);
+  for (const f of ["x", "ig"]) {
+    const card = await fetch(`${BASE}/api/cards/matchday-honours/${mdId}?format=${f}`);
+    check(
+      `Matchday Honours card draws (${f})`,
+      card.status === 200 && card.headers.get("content-type") === "image/png",
+      `${card.status} ${card.headers.get("content-type")}`,
+    );
+    if (f === "x")
+      writeFileSync(
+        `${process.env.SHOTS ?? "/tmp"}/honours-x.png`,
+        Buffer.from(await card.arrayBuffer()),
+      );
+  }
 
   const form = page.locator("form").filter({ has: page.getByRole("button", { name: "Log in" }) });
   await page.goto(`${BASE}/login`);

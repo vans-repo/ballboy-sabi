@@ -30,6 +30,25 @@ export function likeliest(p: Pick<Prediction, "p_home" | "p_draw" | "p_away">): 
   return (["home", "draw", "away"] as const)[v.indexOf(Math.max(...v))];
 }
 
+/**
+ * The Ballboy's live record: of the last `n` results with a prediction
+ * frozen at kick-off, how many it called (its most likely outcome happened).
+ */
+export function ballboyRecord(
+  matches: Match[],
+  frozen: { [matchId: string]: Prediction }, // not Record<>: this file has its own Record type
+  n = 20,
+): { right: number; total: number } {
+  const last = matches
+    .filter((m) => hasResult(m) && frozen[m.id])
+    .sort((a, b) => Date.parse(b.kickoff) - Date.parse(a.kickoff))
+    .slice(0, n);
+  return {
+    right: last.filter((m) => likeliest(frozen[m.id]) === outcomeOf(m)).length,
+    total: last.length,
+  };
+}
+
 export const isUpcoming = (m: Match, now: number) =>
   (m.status === "scheduled" || m.status === "postponed") && Date.parse(m.kickoff) > now;
 
