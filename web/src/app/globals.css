@@ -5,8 +5,8 @@
 /*
  * Design tokens.
  *
- * Dark mode is the default (<html class="dark">). Light mode swaps the same
- * tokens (<html class="light">). Spec tokens map to Tailwind colours:
+ * Light mode is the default (<html class="light">). Dark mode swaps the same
+ * tokens (<html class="dark">). Spec tokens map to Tailwind colours:
  *
  *   spec token       utility                 notes
  *   background       bg-background           page
@@ -72,8 +72,7 @@
   --radius-2xl: calc(var(--radius) * 1.8);
 }
 
-/* Dark (default) */
-:root,
+/* Dark: the fan's choice, via the theme button */
 .dark {
   color-scheme: dark;
   --background: #0a1730; /* deep navy: the brand hue, calmer than the logo navy */
@@ -93,7 +92,8 @@
   --radius: 0.75rem;
 }
 
-/* Light: same tokens, values chosen to keep 4.5:1 text and 3:1 marks */
+/* Light (default): same tokens, values chosen to keep 4.5:1 text and 3:1 marks */
+:root:not(.dark),
 .light {
   color-scheme: light;
   --background: #f3f5f9;

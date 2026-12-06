@@ -940,3 +940,9 @@ what was decided and why. Newest stage at the bottom.
        data or config (clubs, matchdays, places that qualify or go down, home
        advantage since 2021/22, named derbies). Not a nav tab: the five tabs
        stay for regular players; newcomers reach it from the banner and footer.
+
+162. **Light mode is the default** (owner's call, replacing "dark by default"):
+     `<html class="light">`, light tokens on `:root`, and the browser bar
+     colour matches the light background. The theme button still switches,
+     and a fan's choice of dark is kept in the browser and applied before
+     the first paint. Share images and cards keep their own navy design.
