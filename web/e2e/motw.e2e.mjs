@@ -239,6 +239,22 @@ try {
     guide.status,
   );
 
+  // Light is the default; a fan's switch to dark sticks across visits.
+  const t = await browser.newContext();
+  const tp = await t.newPage();
+  await tp.goto(`${BASE}/`);
+  const cls = () => tp.evaluate(() => document.documentElement.className);
+  const first = await cls();
+  await tp.getByRole("button", { name: "Switch to dark mode" }).first().click();
+  await tp.reload();
+  const after = await cls();
+  check(
+    "Theme: light by default, dark sticks once chosen",
+    /\blight\b/.test(first) && /\bdark\b/.test(after) && !/\blight\b/.test(after),
+    `${first} -> ${after}`,
+  );
+  await t.close();
+
   // A guest picks Draw for every open match; the end screen explains their picks.
   const g = await browser.newContext({ viewport: { width: 360, height: 780 } });
   const gp = await g.newPage();
