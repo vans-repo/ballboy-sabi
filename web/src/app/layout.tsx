@@ -46,7 +46,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0A1730",
+  themeColor: "#F3F5F9",
   width: "device-width",
   initialScale: 1,
 };
@@ -55,7 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en-NG"
-      className={`dark ${inter.variable} ${barlowCondensed.variable} h-full antialiased`}
+      className={`light ${inter.variable} ${barlowCondensed.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
@@ -63,7 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{if(localStorage.getItem('theme')==='light'){document.documentElement.classList.replace('dark','light')}}catch(e){}",
+              "try{if(localStorage.getItem('theme')==='dark'){document.documentElement.classList.replace('light','dark')}}catch(e){}",
           }}
         />
         <JsonLd data={siteJsonLd()} />

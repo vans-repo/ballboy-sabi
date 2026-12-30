@@ -1,63 +1,56 @@
 import { ImageResponse } from "next/og";
 
-import { FREE_SHORT } from "@/config/site";
+import { frame, kitFonts } from "@/lib/card-kit";
+import { PodiumScene, PosterScene } from "@/lib/card-scenes";
 import { ordinal } from "@/lib/format";
-import { GOLD, OG_SIZE, OgFrame, ogFonts, SURFACE } from "@/lib/og";
+import { OG_SIZE } from "@/lib/og";
 import { matchdayCard } from "@/lib/share";
 
 export const alt = "A fan's Call It score for one matchday";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
-/** "My Matchday": the fan's points and rank against The Ballboy. */
+/** "My Matchday": the fan's points in the centre circle, their rank and how they did against The Ballboy. */
 export default async function Image({ params }: { params: Promise<{ user: string; md: string }> }) {
   const { user, md } = await params;
   const card = await matchdayCard(user, Number(md));
-  const fonts = await ogFonts();
-  if (!card) return new ImageResponse(<OgFrame footer={FREE_SHORT}> </OgFrame>, { ...size, fonts });
+  const f = frame(size.width, size.height);
+  const fonts = await kitFonts();
+  if (!card)
+    return new ImageResponse(
+      <PosterScene
+        f={f}
+        label="CALL IT"
+        title={["BEAT THE", "BALLBOY"]}
+        text="Pick home, draw or away for every NPFL match."
+      />,
+      { ...size, fonts },
+    );
   const beat = card.ballboy ? card.me.points - card.ballboy.points : null;
+  const versus =
+    beat === null
+      ? null
+      : beat > 0
+        ? `${beat} more than the Ballboy`
+        : beat === 0
+          ? "Level with the Ballboy"
+          : `The Ballboy scored ${card.ballboy!.points}`;
   return new ImageResponse(
-    <OgFrame footer={`Call It · ${card.season} · ${FREE_SHORT}`}>
-      <div
-        style={{ display: "flex", fontSize: 56, fontWeight: 800 }}
-      >{`${card.name}'s Matchday ${card.md}`}</div>
-      <div style={{ display: "flex", alignItems: "flex-end", gap: 48, marginTop: 24 }}>
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <div
-            style={{ display: "flex", fontSize: 180, fontWeight: 800, color: GOLD, lineHeight: 1 }}
-          >
-            {card.me.points}
-          </div>
-          <div style={{ display: "flex", fontSize: 36, fontWeight: 600 }}>points</div>
-        </div>
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 12,
-            background: SURFACE,
-            borderRadius: 20,
-            padding: "24px 32px",
-            fontSize: 36,
-            fontWeight: 600,
-          }}
-        >
-          <div style={{ display: "flex" }}>{`${ordinal(card.me.rank)} of ${card.fans + 1}`}</div>
-          <div
-            style={{ display: "flex" }}
-          >{`${card.me.correct} right · ${card.me.exact} exact`}</div>
-          {card.ballboy && (
-            <div style={{ display: "flex", color: beat! > 0 ? GOLD : "white" }}>
-              {beat! > 0
-                ? `${beat} more than The Ballboy`
-                : beat === 0
-                  ? "Level with The Ballboy"
-                  : `The Ballboy scored ${card.ballboy.points}`}
-            </div>
-          )}
-        </div>
-      </div>
-    </OgFrame>,
+    <PodiumScene
+      f={f}
+      label="CALL IT"
+      title={["MY", `MATCHDAY ${card.md}`]}
+      name={card.name}
+      points={card.me.points}
+      sub={`MATCHDAY ${card.md}`}
+      list={[
+        { left: "Place", right: `${ordinal(card.me.rank)} of ${card.fans + 1}` },
+        { left: "Results right", right: String(card.me.correct) },
+        { left: "Exact scores", right: String(card.me.exact) },
+      ]}
+      note={versus ?? undefined}
+      ask="CAN YOU BEAT ME?"
+    />,
     { ...size, fonts },
   );
 }

@@ -4,6 +4,7 @@ import { ImageResponse } from "next/og";
 
 import { LOGO_PATH, LOGO_VIEWBOX } from "@/components/logo";
 import { SITE_NAME, X_HANDLE } from "@/config/site";
+import { Pitch } from "@/lib/card-kit";
 import { formatShortDate } from "@/lib/format";
 import type { SharedStory } from "@/lib/news-share";
 import { GOLD, NAVY, ogFonts } from "@/lib/og";
@@ -13,7 +14,8 @@ export const NEWS_CARD_SIZE = { width: 1200, height: 630 };
 /**
  * The share card for a news story (the image X shows under the post, and
  * "Save image"): the category's picture under a navy wash, a yellow edge,
- * the logo, the category and the headline. No club crests.
+ * the logo, the category and the headline. No club crests. Without a
+ * picture, the navy and the pitch lines carry it alone.
  */
 export async function newsCard(s: SharedStory | null, init?: ResponseInit) {
   const title = s?.h.title ?? "NPFL news";
@@ -60,6 +62,8 @@ export async function newsCard(s: SharedStory | null, init?: ResponseInit) {
           backgroundImage: `linear-gradient(90deg, ${NAVY} 0%, rgba(0,31,85,0.9) 45%, rgba(0,31,85,0.35) 100%)`,
         }}
       />
+      {/* The pitch lines every Ballboy Sabi image carries (lib/card-kit). */}
+      <Pitch cx={1040} cy={315} r={260} />
       <div
         style={{
           position: "absolute",

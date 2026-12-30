@@ -239,6 +239,22 @@ try {
     guide.status,
   );
 
+  // Light is the default; a fan's switch to dark sticks across visits.
+  const t = await browser.newContext();
+  const tp = await t.newPage();
+  await tp.goto(`${BASE}/`);
+  const cls = () => tp.evaluate(() => document.documentElement.className);
+  const first = await cls();
+  await tp.getByRole("button", { name: "Switch to dark mode" }).first().click();
+  await tp.reload();
+  const after = await cls();
+  check(
+    "Theme: light by default, dark sticks once chosen",
+    /\blight\b/.test(first) && /\bdark\b/.test(after) && !/\blight\b/.test(after),
+    `${first} -> ${after}`,
+  );
+  await t.close();
+
   // A guest picks Draw for every open match; the end screen explains their picks.
   const g = await browser.newContext({ viewport: { width: 360, height: 780 } });
   const gp = await g.newPage();
@@ -340,7 +356,10 @@ try {
   await page.goto(`${BASE}/fixtures`);
   check("Crest shows on the site", (await page.locator(`img[src="${crest}"]`).count()) > 0);
   const poster = await fetch(`${BASE}/motw/md${md}/poster`);
-  check("Share images still render with a crest set (colours only)", poster.status === 200);
+  check(
+    "Share images still render when a crest can't be fetched (the tile shows the code)",
+    poster.status === 200,
+  );
 
   await page.goto(`${BASE}/admin/teams`);
   await page.getByRole("button", { name: "Hide all crests" }).click();

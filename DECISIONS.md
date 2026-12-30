@@ -940,3 +940,38 @@ what was decided and why. Newest stage at the bottom.
        data or config (clubs, matchdays, places that qualify or go down, home
        advantage since 2021/22, named derbies). Not a nav tab: the five tabs
        stay for regular players; newcomers reach it from the banner and footer.
+
+162. **Light mode is the default** (owner's call, replacing "dark by default"):
+     `<html class="light">`, light tokens on `:root`, and the browser bar
+     colour matches the light background. The theme button still switches,
+     and a fan's choice of dark is kept in the browser and applied before
+     the first paint. Share images and cards keep their own navy design.
+
+163. **One look for every outgoing image** (owner's references: flat colour
+     magazine covers and club social packs, picked for colour, white space
+     and composition, and one with no people in it). We have no league
+     photos, so the picture is drawn:
+     - **The pitch is the picture:** a full pitch's markings in faint white,
+       cropped so the centre circle is the stage. On it sits one thing: the
+       ball before kick-off, the score after, the Ballboy's tally, or the
+       matchday's top fan. `web/src/lib/card-kit.tsx` (pieces) and
+       `card-scenes.tsx` (match, tally, podium, poster).
+     - **Clubs** are their crest on a tile of their own colour, with the
+       full name beside it (newcomers don't know the codes). The away club
+       switches to its second colour on a clash, as on the site. No crest,
+       or "Hide all crests": the tile shows the club's code. A vector crest
+       in `web/public/crests/<slug>.svg` wins over the uploaded image.
+       Crests now also appear on Match of the Week and the link previews
+       (extends 158, replaces the "never crests" note on Match of the Week).
+     - **Every image ends on the gold band:** the question ("Can you call
+       it?", "Call the next matchday") and "Free to play at" the site, plus
+       @NaijaBallboy.
+     - **Platforms:** X and Facebook posts 1600×900 (16:9); Instagram feed
+       and WhatsApp 1080×1350 (4:5); link previews on WhatsApp, X, Facebook
+       and Telegram 1200×630. Each scene lays itself out wide or tall.
+     - **Retired:** the dark-shade card halves and the tinted logo files
+       (`public/cards/logos`, `npm run cards:logos`, the colour check
+       script). The chances bar stays Home gold, Draw white, Away blue
+       everywhere, navy text on each.
+     - **News cards** keep their category picture when there is one, with
+       the same pitch lines on top; without one, navy and lines alone.

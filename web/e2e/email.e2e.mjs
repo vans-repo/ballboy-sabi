@@ -218,7 +218,14 @@ try {
   await share.goto(`${BASE}/share/${FAN}/3`);
   check(
     "My Matchday page shows the fan's points",
-    (await share.getByRole("heading", { name: "E2E Fan's Matchday 3" }).count()) === 1,
+    // The page streams: wait for the heading rather than counting at first paint.
+    await share
+      .getByRole("heading", { name: "E2E Fan's Matchday 3" })
+      .waitFor({ timeout: 15000 })
+      .then(
+        () => true,
+        () => false,
+      ),
   );
   const og = await share.locator('meta[property="og:image"]').getAttribute("content");
   check(
