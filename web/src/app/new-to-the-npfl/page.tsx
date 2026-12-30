@@ -133,7 +133,7 @@ export default async function NewToNpflPage() {
             home and away record, and current run.
           </p>
           <p>
-            <span className="font-medium">The percentages</span> are the Ballboy&apos;s chances of a
+            <span className="font-medium">The percentages</span> are our model&apos;s chances of a
             home win, a draw and an away win. The less likely a result, the more points you earn for
             calling it: from 1 to 10, plus 3 for the exact score.
           </p>

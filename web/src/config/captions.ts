@@ -8,7 +8,7 @@
  *   {count}     how many matches are on the cards
  *   {fixtures}  one line per match: "Enyimba v Barau"
  *   {results}   one line per match: "Enyimba 2–1 Barau"
- *   {called}    how many of those results the Ballboy called
+ *   {called}    how many of those results our model called
  *   {total}     results in the whole matchday (summary only)
  *   {topFan}    "Top fan: Ada with 9 points." or nothing (summary only)
  *
@@ -20,16 +20,16 @@
  */
 export const CAPTIONS = {
   preview: {
-    x: "NPFL Matchday {md} starts {day}. The Ballboy's chances for all {count} matches are in. Think you can call it? #NPFL",
-    ig: "NPFL Matchday {md} starts {day}.\n\nThe Ballboy's chances for every match:\n{fixtures}\n\nThink you know better? Make your picks in Call It before kick-off. Free to play, link in bio.\n\n#NPFL #NigerianFootball #NaijaFootball",
+    x: "NPFL Matchday {md} starts {day}. Our model's chances for all {count} matches are in. Think you can call it? #NPFL",
+    ig: "NPFL Matchday {md} starts {day}.\n\nOur model's chances for every match:\n{fixtures}\n\nThink you know better? Make your picks in Call It before kick-off. Free to play, link in bio.\n\n#NPFL #NigerianFootball #NaijaFootball",
   },
   results: {
-    x: "NPFL Matchday {md}: {count} new results in, and the Ballboy called {called} of them. Swipe through the scores. #NPFL",
-    ig: "NPFL Matchday {md} results:\n{results}\n\nThe Ballboy called {called} of {count}. How did your picks do? Play Call It, free, link in bio.\n\n#NPFL #NigerianFootball #NaijaFootball",
+    x: "NPFL Matchday {md}: {count} new results in, and our model called {called} of them. Swipe through the scores. #NPFL",
+    ig: "NPFL Matchday {md} results:\n{results}\n\nOur model called {called} of {count}. How did your picks do? Play Call It, free, link in bio.\n\n#NPFL #NigerianFootball #NaijaFootball",
   },
   summary: {
-    x: "Matchday {md} is done. The Ballboy called {called} of {total} results. {topFan} Think you can call the next one? #NPFL",
-    ig: "Matchday {md} is done: the Ballboy called {called} of {total} results.\n\n{topFan}\n\nThink you can do better next matchday? Call It is free to play, link in bio.\n\n#NPFL #NigerianFootball #NaijaFootball",
+    x: "Matchday {md} is done. Our model called {called} of {total} results. {topFan} Think you can call the next one? #NPFL",
+    ig: "Matchday {md} is done: our model called {called} of {total} results.\n\n{topFan}\n\nThink you can do better next matchday? Call It is free to play, link in bio.\n\n#NPFL #NigerianFootball #NaijaFootball",
   },
 } as const;
 

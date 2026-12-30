@@ -107,8 +107,8 @@ export function renderPreview(plan: PreviewPlan, user: { id: string; name: strin
   const lastLine = !plan.lastMd
     ? null
     : me
-      ? `Matchday ${plan.lastMd.number}: you scored ${me.points} points and finished ${ordinal(me.rank)} of ${fans + 1}. The Ballboy scored ${ballboy?.points ?? 0}.`
-      : `Matchday ${plan.lastMd.number}: you didn't pick. The Ballboy scored ${ballboy?.points ?? 0}.`;
+      ? `Matchday ${plan.lastMd.number}: you scored ${me.points} points and finished ${ordinal(me.rank)} of ${fans + 1}. Our model scored ${ballboy?.points ?? 0}.`
+      : `Matchday ${plan.lastMd.number}: you didn't pick. Our model scored ${ballboy?.points ?? 0}.`;
   const deadlineLine = `The first match kicks off ${deadline}${plan.timeConfirmed ? " (WAT)" : ""}. Each pick locks at its own kick-off.`;
 
   const text = [

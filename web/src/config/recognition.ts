@@ -4,8 +4,8 @@
  *
  *  - Levels: all-time points move you up, and you never drop. Change the
  *    names or thresholds here; the site and cards follow.
- *  - Called It: a correct pick worth CALLED_IT_POINTS or more (a result the
- *    Ballboy gave under a 30% chance). The database counts these in
+ *  - Called It: a correct pick worth CALLED_IT_POINTS or more (a result our
+ *    model gave under a 30% chance). The database counts these in
  *    player_stats; keep the two in step if you change it.
  *  - Picking run: matchdays in a row with at least one pick.
  *  - Founding Fan: the first FOUNDING_FANS fans to sign up, for good.

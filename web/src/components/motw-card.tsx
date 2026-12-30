@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Fans: "Share…" (X, Facebook, WhatsApp, Instagram and more, with the
- * sign-off line). Admin: "Post on X with the Ballboy's read". Both: "Save
+ * sign-off line). Admin: "Post on X with our model's read". Both: "Save
  * image" (the portrait poster).
  */
 export function MotwShareButtons({
@@ -21,7 +21,7 @@ export function MotwShareButtons({
 }: {
   w: Motw;
   className?: string;
-  /** Admin only: the post hints at how the Ballboy reads the match. */
+  /** Admin only: the post hints at how our model reads the match. */
   withRead?: boolean;
 }) {
   const link = `${publicEnv.siteUrl}/motw/${w.key}`;
@@ -34,7 +34,7 @@ export function MotwShareButtons({
           rel="noopener"
           className="inline-flex h-11 items-center gap-2 rounded-lg bg-foreground px-4 text-sm font-bold text-background hover:opacity-90"
         >
-          <XIcon /> Post on X with the Ballboy&apos;s read
+          <XIcon /> Post on X with our model&apos;s read
         </a>
       ) : (
         <ShareMenu
@@ -164,12 +164,12 @@ export function MotwCard({ w }: { w: Motw }) {
       </div>
       <div className="p-4">
         <h2 id="motw" className="text-2xl uppercase">
-          {w.kind === "recap" ? "The Ballboy's week" : "Free to play"}
+          {w.kind === "recap" ? "Our model's week" : "Free to play"}
         </h2>
         <p className="text-sm text-muted-foreground">
           {w.kind === "recap"
             ? `No matches this week. ${w.top.map((t) => `${t.team.name} ${t.points} pts`).join(", ")} at the top.`
-            : "Pick Home, Draw or Away for every NPFL match and score more for the results the Ballboy thought unlikely."}
+            : "Pick Home, Draw or Away for every NPFL match and score more for the results our model thought unlikely."}
         </p>
         <MotwShareButtons w={w} className="mt-3" />
       </div>

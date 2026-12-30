@@ -2,7 +2,7 @@ import { X_HANDLE } from "@/config/site";
 
 /**
  * The line every fan post carries, so anyone who sees it can find the game
- * and the Ballboy. Plain English, no betting words.
+ * and our model. Plain English, no betting words.
  */
 export const SHARE_SIGNOFF =
   "Call It: the free NPFL predictions game by That Naija Ballboy (@NaijaBallboy). #NPFL";

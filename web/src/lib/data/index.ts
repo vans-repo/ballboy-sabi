@@ -337,7 +337,8 @@ export async function getLeaderboard(scope: LeaderScope, id: string | null): Pro
   return data.map((r) => ({
     rank: r.rank,
     userId: r.user_id,
-    name: r.display_name,
+    // The model's stored profile is still named "The Ballboy".
+    name: r.is_ballboy ? "Our model" : r.display_name,
     isBallboy: r.is_ballboy,
     points: r.points,
     correct: r.correct,

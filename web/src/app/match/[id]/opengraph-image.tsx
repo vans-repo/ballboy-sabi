@@ -29,7 +29,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
         f={f}
         label="NPFL"
         title={["NPFL", "PREDICTIONS"]}
-        text="The Ballboy's chances appear here once the model has run."
+        text="Our model's chances appear here once it has run."
       />,
       { ...size, fonts },
     );
@@ -55,7 +55,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
       when={when}
       goals={played ? [m.homeGoals!, m.awayGoals!] : null}
       tag={!played && p.upset_alert ? "ONE TO WATCH" : undefined}
-      line={played ? `The Ballboy said: ${who} (${said}%)` : `Most likely: ${who}`}
+      line={played ? `Our model said: ${who} (${said}%)` : `Most likely: ${who}`}
       called={played && frozen[m.id] ? likeliest(frozen[m.id]) === outcomeOf(m) : undefined}
       ask={played ? "CALL THE NEXT ONE" : undefined}
     />,

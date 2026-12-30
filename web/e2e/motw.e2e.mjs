@@ -272,7 +272,7 @@ try {
   }
   check("Pick all: each club's place in the table", placed);
   const ended = await gp.getByText(/You backed 0 home wins, \d+ draws? and 0 away wins\./).count();
-  const lesson = await gp.getByText(/against the Ballboy's favourite/).count();
+  const lesson = await gp.getByText(/against our model's favourite/).count();
   check(
     "Pick all: the end screen sums up the picks and what they mean",
     ended === 1 && lesson === 1,
@@ -289,7 +289,7 @@ try {
   check(
     "Match page: 'vs … prediction' title with the chances, a canonical link, an h1",
     /<title>Lobi Stars vs Heartland prediction/.test(matchHtml) &&
-      /The Ballboy gives Lobi Stars 44%/.test(matchHtml) &&
+      /Our model gives Lobi Stars 44%/.test(matchHtml) &&
       matchHtml.includes(`rel="canonical" href="${BASE}/match/${lobi}"`) &&
       /<h1[^>]*>Lobi Stars vs Heartland prediction<\/h1>/.test(matchHtml),
     matchHtml.match(/<title>.*?<\/title>/)?.[0],
@@ -318,11 +318,11 @@ try {
   );
   await page.goto(`${BASE}/admin/motw`);
   const read = await page
-    .getByRole("link", { name: "Post on X with the Ballboy's read" })
+    .getByRole("link", { name: "Post on X with our model's read" })
     .first()
     .getAttribute("href");
   check(
-    "Admin: Post on X with the Ballboy's read gives its percentages",
+    "Admin: Post on X with our model's read gives its percentages",
     /30% chance away from home/.test(
       new URL(read ?? "https://x.com").searchParams.get("text") ?? "",
     ),

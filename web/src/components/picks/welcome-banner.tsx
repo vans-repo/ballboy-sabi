@@ -5,8 +5,8 @@ import Link from "next/link";
 import { usePicks } from "@/lib/picks-store";
 
 /**
- * The home page's first word to a new visitor: what Call It is, the
- * Ballboy's live record as the number to measure against, and one button.
+ * The home page's first word to a new visitor: what Call It is, our
+ * model's live record as the number to measure against, and one button.
  * Hidden for anyone signed in.
  */
 export function WelcomeBanner({
@@ -36,7 +36,7 @@ export function WelcomeBanner({
             {record.right} of {record.total}
           </span>{" "}
           <span className="text-muted-foreground">
-            The Ballboy&apos;s calls in the last {record.total} results. How many would you get?
+            Our model&apos;s calls in the last {record.total} results. How many would you get?
           </span>
         </p>
       )}

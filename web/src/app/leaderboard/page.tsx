@@ -100,7 +100,7 @@ async function Board({
   const ctx = await getContext();
   const all = scope !== "all" && !target.id ? [] : await getLeaderboard(scope, target.id);
   const stats = await getPlayerStats(ctx.current.id);
-  // This season's clubs, for the club picker; a chosen club shows only its fans (and The Ballboy).
+  // This season's clubs, for the club picker; a chosen club shows only its fans (and our model).
   const clubs = [
     ...new Set(
       ctx.matches.filter((m) => m.seasonId === ctx.current.id).flatMap((m) => [m.homeId, m.awayId]),

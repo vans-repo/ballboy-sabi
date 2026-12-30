@@ -227,7 +227,7 @@ try {
     await first.textContent(),
   );
   check(
-    "leaderboard: The Ballboy is listed",
+    "leaderboard: our model is listed",
     (await page.getByText("Benchmark", { exact: true }).count()) === 1,
   );
   // The guest's Draw was worth 4 points: a Called It. Both fans are Founding Fans.
@@ -260,7 +260,7 @@ try {
   await page.goto(`${BASE}/leaderboard?tab=all&club=remo-stars`);
   const clubTable = (await page.locator("tbody").textContent()) ?? "";
   check(
-    "club table: only that club's fans (and The Ballboy)",
+    "club table: only that club's fans (and our model)",
     clubTable.includes("E2E Fan") &&
       !clubTable.includes("E2E Guest") &&
       clubTable.includes("Benchmark"),
@@ -287,7 +287,7 @@ try {
   await g.getByRole("button", { name: "Leave squad" }).waitFor();
   const squadTable = (await g.locator("tbody").textContent()) ?? "";
   check(
-    "squad table lists both members and The Ballboy",
+    "squad table lists both members and our model",
     squadTable.includes("E2E Fan") &&
       squadTable.includes("E2E Guest") &&
       squadTable.includes("Benchmark"),

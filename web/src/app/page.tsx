@@ -195,7 +195,7 @@ async function HomeContent() {
                 <p className="mb-3 text-xs text-muted-foreground">Matchday {strip.md} points</p>
                 <dl className="grid grid-cols-4 gap-2 text-center text-xs">
                   <div>
-                    <dt className="text-muted-foreground">The Ballboy</dt>
+                    <dt className="text-muted-foreground">Our model</dt>
                     <dd className="figure text-2xl text-ink">{strip.ballboy}</dd>
                   </div>
                   <div>
@@ -217,7 +217,7 @@ async function HomeContent() {
               </Link>
             ) : (
               <Empty>
-                Pick before kick-off and score more for the results the Ballboy thought unlikely.
+                Pick before kick-off and score more for the results our model thought unlikely.
                 Scores appear here after the first matchday with fan picks.
               </Empty>
             )}
@@ -227,7 +227,7 @@ async function HomeContent() {
             <Section title={`Matchday ${week.md} in numbers`}>
               <dl className="grid grid-cols-2 gap-2">
                 {week.ballboy && (
-                  <Stat label="The Ballboy called">
+                  <Stat label="Our model called">
                     <span className="figure text-3xl">
                       {week.ballboy.right}/{week.ballboy.total}
                     </span>
@@ -260,7 +260,7 @@ async function HomeContent() {
                       {week.upset.away.name}
                     </Link>
                     <span className="block text-xs text-muted-foreground">
-                      The Ballboy gave it {pct(week.upset.chance)}
+                      Our model gave it {pct(week.upset.chance)}
                     </span>
                   </Stat>
                 )}

@@ -31,7 +31,7 @@ export function likeliest(p: Pick<Prediction, "p_home" | "p_draw" | "p_away">): 
 }
 
 /**
- * The Ballboy's live record: of the last `n` results with a prediction
+ * Our model's live record: of the last `n` results with a prediction
  * frozen at kick-off, how many it called (its most likely outcome happened).
  */
 export function ballboyRecord(

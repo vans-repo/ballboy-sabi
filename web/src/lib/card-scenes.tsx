@@ -24,7 +24,7 @@ import { AWAY, GOLD } from "@/lib/og";
 /*
  * The scenes every outgoing image is built from, so they all look like one
  * set: a match (preview, result, Match of the Week, match link preview), a
- * tally (matchday summary, the Ballboy's week), and a podium (Matchday
+ * tally (matchday summary, our model's week), and a podium (Matchday
  * Honours, a fan's matchday). Each lays itself out wide or tall.
  */
 
@@ -132,9 +132,9 @@ export type MatchSceneProps = {
   title?: string[];
   /** "ONE TO WATCH" */
   tag?: string;
-  /** Under the clubs: "Most likely: Sporting Lagos win, 2–0" or what the Ballboy said. */
+  /** Under the clubs: "Most likely: Sporting Lagos win, 2–0" or what our model said. */
   line: string;
-  /** Result cards: did the Ballboy's likeliest result happen? */
+  /** Result cards: did our model's likeliest result happen? */
   called?: boolean;
   ask?: string;
 };
@@ -142,7 +142,7 @@ export type MatchSceneProps = {
 /**
  * A match. Before kick-off the ball waits on the centre spot; after the
  * result the score sits either side of the halfway line, and a stamp says
- * whether the Ballboy called it.
+ * whether our model called it.
  */
 export function MatchScene(props: MatchSceneProps) {
   const { f, home, away, crests, p, goals, title, tag, line, called } = props;
@@ -152,7 +152,7 @@ export function MatchScene(props: MatchSceneProps) {
   const stamp =
     called === undefined ? null : (
       <Pill
-        text={called ? "THE BALLBOY CALLED IT" : "THE BALLBOY MISSED IT"}
+        text={called ? "OUR MODEL CALLED IT" : "OUR MODEL MISSED IT"}
         size={34 * u}
         outline={!called}
       />
@@ -191,7 +191,7 @@ export function MatchScene(props: MatchSceneProps) {
         }}
       >
         <div style={{ display: "flex", opacity: 0.75 }}>
-          {played ? "THE BALLBOY'S CHANCES BEFORE KICK-OFF" : "THE BALLBOY'S CHANCES"}
+          {played ? "OUR MODEL'S CHANCES BEFORE KICK-OFF" : "OUR MODEL'S CHANCES"}
         </div>
         <div style={{ display: "flex", opacity: 0.75 }}>{props.when}</div>
       </div>
@@ -306,7 +306,7 @@ export type TallyRow = {
 
 /**
  * One big number in the centre circle ("6/10") and the list behind it: the
- * matchday's results (summary) or the top of the table (the Ballboy's week).
+ * matchday's results (summary) or the top of the table (our model's week).
  */
 export function TallyScene({
   f,
@@ -321,7 +321,7 @@ export function TallyScene({
   label: string;
   /** "6/10" */
   big: string;
-  /** Two short lines beside or under the number: ["THE BALLBOY CALLED", "6 OF 10 RESULTS"] */
+  /** Two short lines beside or under the number: ["OUR MODEL CALLED", "6 OF 10 RESULTS"] */
   caption: string[];
   rows: TallyRow[];
   /** One line under the list: "Top fan: Van, 5 pts". */

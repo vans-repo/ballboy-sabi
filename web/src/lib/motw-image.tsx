@@ -21,8 +21,8 @@ export const CARD_SIZE = { width: 1200, height: 630 };
 
 function headline(w: Motw): string[] {
   if (w.kind === "match") return ["MATCH OF", "THE WEEK"];
-  if (w.kind === "recap") return ["THE BALLBOY'S", "WEEK"];
-  return ["BEAT THE", "BALLBOY"];
+  if (w.kind === "recap") return ["OUR MODEL'S", "WEEK"];
+  return ["BEAT", "OUR MODEL"];
 }
 
 function labelText(w: Motw): string | undefined {
@@ -37,7 +37,7 @@ function MotwImage({ w, f, crests }: { w: Motw; f: Frame; crests: Crests }) {
         f={f}
         label="NPFL"
         title={headline(w)}
-        text="Pick home, draw or away for every NPFL match. Score more for the results the Ballboy thought unlikely."
+        text="Pick home, draw or away for every NPFL match. Score more for the results our model thought unlikely."
       />
     );
   if (w.kind === "recap")
@@ -46,7 +46,7 @@ function MotwImage({ w, f, crests }: { w: Motw; f: Frame; crests: Crests }) {
         f={f}
         label={`MATCHDAY ${w.md}`}
         big={`${w.right}/${w.total}`}
-        caption={["RESULTS THE", "BALLBOY CALLED"]}
+        caption={["RESULTS OUR", "MODEL CALLED"]}
         rows={w.top.map((t) => ({
           left: `${t.position}. ${t.team.name}`,
           mid: String(t.points),

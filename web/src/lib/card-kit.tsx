@@ -418,7 +418,7 @@ export function ClubRow({
 /* ----------------------------------------------------------------- numbers */
 
 /**
- * The Ballboy's chances as one bar: Home gold, Draw white, Away blue, the
+ * Our model's chances as one bar: Home gold, Draw white, Away blue, the
  * same three colours everywhere. Navy text on all three passes 4.5:1.
  */
 export function Chances({ p, height, u }: { p: Prediction; height: number; u: number }) {

@@ -38,8 +38,8 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 
 /**
  * After the last match: what the fan backed, set against how NPFL results
- * have actually gone this season, and how many picks go against the
- * Ballboy's favourite (those earn the most). A small lesson each matchday.
+ * have actually gone this season, and how many picks go against our
+ * model's favourite (those earn the most). A small lesson each matchday.
  */
 function Summary({
   items,
@@ -75,8 +75,8 @@ function Summary({
       )}
       <p className="text-muted-foreground">
         {against
-          ? `${plural(against, "pick goes", "picks go")} against the Ballboy's favourite. Call those right and they earn the most points.`
-          : "You've sided with the Ballboy's favourite every time. A surprise call earns more points."}
+          ? `${plural(against, "pick goes", "picks go")} against our model's favourite. Call those right and they earn the most points.`
+          : "You've sided with our model's favourite every time. A surprise call earns more points."}
       </p>
     </div>
   );
@@ -183,7 +183,7 @@ export function PickAllSheet({
       </div>
       {m.fact && <p className="mt-3 text-center text-sm text-muted-foreground">{m.fact}</p>}
       <p className="mt-3 text-center text-sm">
-        Ballboy: Home <span className="figure">{m.pcts[0]}%</span> · Draw{" "}
+        Our model: Home <span className="figure">{m.pcts[0]}%</span> · Draw{" "}
         <span className="figure">{m.pcts[1]}%</span> · Away{" "}
         <span className="figure">{m.pcts[2]}%</span>
       </p>

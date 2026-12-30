@@ -15,7 +15,7 @@ import { renderTime } from "@/lib/time";
 
 const KIND = {
   match: "This week's match",
-  recap: "No matches this week: the Ballboy's week",
+  recap: "No matches this week: our model's week",
   start: "Pre-season: Call It",
 } as const;
 
@@ -99,7 +99,7 @@ export default async function AdminMotwPage() {
                 </p>
                 {latest[m.id].reasons.length > 0 && (
                   <p className="mt-1 text-xs text-muted-foreground">
-                    The Ballboy&apos;s read (for your posts, not shown to fans):{" "}
+                    Our model&apos;s read (for your posts, not shown to fans):{" "}
                     {latest[m.id].reasons.join("; ")}
                   </p>
                 )}

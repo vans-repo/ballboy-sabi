@@ -10,7 +10,7 @@ export const alt = "A fan's Call It score for one matchday";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
-/** "My Matchday": the fan's points in the centre circle, their rank and how they did against The Ballboy. */
+/** "My Matchday": the fan's points in the centre circle, their rank and how they did against our model. */
 export default async function Image({ params }: { params: Promise<{ user: string; md: string }> }) {
   const { user, md } = await params;
   const card = await matchdayCard(user, Number(md));
@@ -21,7 +21,7 @@ export default async function Image({ params }: { params: Promise<{ user: string
       <PosterScene
         f={f}
         label="CALL IT"
-        title={["BEAT THE", "BALLBOY"]}
+        title={["BEAT", "OUR MODEL"]}
         text="Pick home, draw or away for every NPFL match."
       />,
       { ...size, fonts },
@@ -31,10 +31,10 @@ export default async function Image({ params }: { params: Promise<{ user: string
     beat === null
       ? null
       : beat > 0
-        ? `${beat} more than the Ballboy`
+        ? `${beat} more than our model`
         : beat === 0
-          ? "Level with the Ballboy"
-          : `The Ballboy scored ${card.ballboy!.points}`;
+          ? "Level with our model"
+          : `Our model scored ${card.ballboy!.points}`;
   return new ImageResponse(
     <PodiumScene
       f={f}

@@ -9,7 +9,7 @@ export function GET() {
   const u = publicEnv.siteUrl;
   const body = `# ${SITE_NAME}
 
-> ${SITE_NAME} is a free site from ${BRAND} with predictions for every Nigeria Premier Football League (NPFL) match: the chance of a home win, a draw and an away win, and the most likely scores, from a model called the Ballboy. Fans play Call It, a free prediction game.
+> ${SITE_NAME} is a free site from ${BRAND} with predictions for every Nigeria Premier Football League (NPFL) match: the chance of a home win, a draw and an away win, and the most likely scores, from our model. Fans play Call It, a free prediction game.
 
 Percentages update after every NPFL result. Results, fixtures and the table are checked against published reports.
 
