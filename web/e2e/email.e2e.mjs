@@ -222,7 +222,10 @@ try {
     await share
       .getByRole("heading", { name: "E2E Fan's Matchday 3" })
       .waitFor({ timeout: 15000 })
-      .then(() => true, () => false),
+      .then(
+        () => true,
+        () => false,
+      ),
   );
   const og = await share.locator('meta[property="og:image"]').getAttribute("content");
   check(
