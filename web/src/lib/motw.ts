@@ -20,7 +20,7 @@ import { pct } from "@/lib/format";
  *   1. The Upset Alert match (fans see "One To Watch") with the highest
  *      away-win chance.
  *   2. No Upset Alert: the closest match (smallest home/away gap).
- *   3. No matches this week: "The Ballboy's week", the last matchday's
+ *   3. No matches this week: "Our model's week", the last matchday's
  *      record and the top two in the table.
  *   4. No data at all (pre-season): a plain "Call It" poster.
  *
@@ -169,7 +169,7 @@ async function recap(d: Data, md: number | null): Promise<MotwRecap | null> {
 /**
  * Text for the "Post on X" button. Plain English, no betting words.
  * Fans' version has no numbers: it invites people to play. The admin
- * version (`withRead`) hints at how the Ballboy reads the match: its
+ * version (`withRead`) hints at how our model reads the match: its
  * percentages and its main reason, for the owner's own posts.
  */
 export function motwPostText(w: Motw, withRead = false): string {
@@ -181,7 +181,7 @@ export function motwPostText(w: Motw, withRead = false): string {
     }
     const line =
       w.label === "upset"
-        ? `The Ballboy gives ${w.away.name} a ${pct(w.p.p_away)} chance away from home.`
+        ? `Our model gives ${w.away.name} a ${pct(w.p.p_away)} chance away from home.`
         : w.label === "closest"
           ? `Closest call of Matchday ${w.md}: ${pct(w.p.p_home)} home, ${pct(w.p.p_draw)} draw, ${pct(w.p.p_away)} away.`
           : `${pct(w.p.p_home)} home, ${pct(w.p.p_draw)} draw, ${pct(w.p.p_away)} away.`;
@@ -189,7 +189,7 @@ export function motwPostText(w: Motw, withRead = false): string {
     return `Match of the Week: ${teams}. ${line}${why} Can you call it?`;
   }
   if (w.kind === "recap")
-    return `The Ballboy's week: ${w.right} of ${w.total} Matchday ${w.md} results called right. Can you do better?`;
+    return `Our model's week: ${w.right} of ${w.total} Matchday ${w.md} results called right. Can you do better?`;
   return `Call It: the free NPFL predictions game on ${SITE_NAME}.`;
 }
 

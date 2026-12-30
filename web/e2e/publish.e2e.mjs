@@ -200,11 +200,11 @@ try {
     sql(`select telegram_message_ids[1] from public.publish_batches where id = '${resultsId}'`),
   );
   check("The captions message is remembered on the batch", !!resultsMsg && msgId > 0);
-  await reply(msgId, "X: Sunshine Stars win it. The Ballboy called it. #NPFL");
+  await reply(msgId, "X: Sunshine Stars win it. Our model called it. #NPFL");
   check(
     "Reply 'X: ...' changes the X caption and shows the batch again",
     sql(`select caption_x from public.publish_batches where id = '${resultsId}'`) ===
-      "Sunshine Stars win it. The Ballboy called it. #NPFL" &&
+      "Sunshine Stars win it. Our model called it. #NPFL" &&
       (await tgCalls()).at(-1).body.text?.startsWith("Updated:"),
   );
   await reply(msgId, "IG: free tips inside");
@@ -295,7 +295,7 @@ try {
     (await page.getByRole("link").allTextContents()).join(" | ").slice(0, 600),
   );
   await page.goto(`${BASE}/admin/batches/${summaryId}`);
-  await page.getByLabel(/X caption/).fill("Matchday done: the Ballboy called 1 of 2. #NPFL");
+  await page.getByLabel(/X caption/).fill("Matchday done: our model called 1 of 2. #NPFL");
   await page.getByRole("button", { name: "Save and approve" }).click();
   await page.getByText("Approved. Nothing is posted yet.").waitFor();
   check(

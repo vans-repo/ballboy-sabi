@@ -97,9 +97,7 @@ async function Me() {
                 <p className="text-xs text-muted-foreground">Rank</p>
                 <p className="figure text-4xl">{me ? ordinal(me.rank) : "–"}</p>
                 {me && (
-                  <p className="text-xs text-muted-foreground">
-                    of {fans + 1}, The Ballboy included
-                  </p>
+                  <p className="text-xs text-muted-foreground">of {fans + 1}, our model included</p>
                 )}
               </div>
               <p className="col-span-2 text-sm text-muted-foreground">

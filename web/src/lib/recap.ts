@@ -67,11 +67,11 @@ export async function buildRecap(md: number, now: number): Promise<Recap | null>
     const right = scored.filter((m) => likeliest(frozen[m.id]) === outcomeOf(m)).length;
     const home = scored.filter((m) => outcomeOf(m) === "home").length;
     notes.push(
-      `- **The Ballboy:** the most likely result came in ${right} of ${scored.length} times (always picking home: ${home} of ${scored.length}).`,
+      `- **Our model:** the most likely result came in ${right} of ${scored.length} times (always picking home: ${home} of ${scored.length}).`,
     );
     posts.push(
       fit(
-        `Matchday ${md}: the Ballboy's most likely result came in ${right}/${scored.length}. Always picking home: ${home}/${scored.length}. Think you can call more? ${site}`,
+        `Matchday ${md}: our model's most likely result came in ${right}/${scored.length}. Always picking home: ${home}/${scored.length}. Think you can call more? ${site}`,
       ),
     );
   }
@@ -94,7 +94,7 @@ export async function buildRecap(md: number, now: number): Promise<Recap | null>
         : `${name(m.homeId)} beat ${name(m.awayId)} ${m.homeGoals}–${m.awayGoals}`;
   for (const m of upsets)
     notes.push(
-      `- **Upset:** ${describe(m)}. The Ballboy gave that ${Math.round(chanceOf(m) * 100)}%. ${site}/match/${m.id}`,
+      `- **Upset:** ${describe(m)}. Our model gave that ${Math.round(chanceOf(m) * 100)}%. ${site}/match/${m.id}`,
     );
   if (upsets[0])
     posts.push(
@@ -122,11 +122,11 @@ export async function buildRecap(md: number, now: number): Promise<Recap | null>
       const beat = fans.filter((r) => r.points > ballboy.points).length;
       const avg = fans.reduce((a, r) => a + r.points, 0) / fans.length;
       notes.push(
-        `- **Call It:** The Ballboy scored ${ballboy.points}. Fans averaged ${avg.toFixed(1)}; ${beat} of ${fans.length} scored more. Top score: ${fans[0].name} with ${fans[0].points}.`,
+        `- **Call It:** Our model scored ${ballboy.points}. Fans averaged ${avg.toFixed(1)}; ${beat} of ${fans.length} scored more. Top score: ${fans[0].name} with ${fans[0].points}.`,
       );
       posts.push(
         fit(
-          `${beat} of ${fans.length} fans outscored The Ballboy on Matchday ${md}. Top score: ${fans[0].name} with ${fans[0].points} points. Free to play: ${site}/pick-all`,
+          `${beat} of ${fans.length} fans outscored our model on Matchday ${md}. Top score: ${fans[0].name} with ${fans[0].points} points. Free to play: ${site}/pick-all`,
         ),
       );
     }

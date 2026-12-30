@@ -8,7 +8,7 @@ import { getContext } from "@/lib/data/context";
 import { hasResult, likeliest, outcomeOf } from "@/lib/football";
 import { pct } from "@/lib/format";
 
-/** How good the Ballboy is: admin only (fans just play). */
+/** How good our model is: admin only (fans just play). */
 export async function AccuracyReport() {
   "use cache";
   cacheLife("hours");
@@ -82,7 +82,7 @@ export async function AccuracyReport() {
         <Section title="Tested on past seasons">
           <Card>
             <p className="text-sm">
-              Before launch, we tested the Ballboy on {walk.matches} matches from{" "}
+              Before launch, we tested our model on {walk.matches} matches from{" "}
               {walk.seasons.join(" and ")}. Each week it learned only from games already played,
               then predicted that week&apos;s matches.
             </p>
@@ -176,7 +176,7 @@ export async function AccuracyReport() {
         )}
       </Section>
 
-      <Section title="How the Ballboy works">
+      <Section title="How our model works">
         <Card className="grid gap-2 text-sm">
           <p>
             We average two simple models. The first is a strength rating (an Elo rating, the system
@@ -189,8 +189,8 @@ export async function AccuracyReport() {
             match being predicted. The percentages update after every result.
           </p>
           <p>
-            We judge the Ballboy by how good its percentages are (log-loss), not by how often its
-            most likely result comes in, and we compare it with always picking the home team.
+            We judge our model by how good its percentages are (log-loss), not by how often its most
+            likely result comes in, and we compare it with always picking the home team.
           </p>
         </Card>
       </Section>

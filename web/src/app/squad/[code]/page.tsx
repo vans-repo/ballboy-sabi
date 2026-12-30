@@ -21,7 +21,7 @@ export const metadata: Metadata = { title: "Squad", robots: { index: false } };
 type Params = { code: string };
 type Search = { error?: string };
 
-/** A squad's table: its members' season points, with The Ballboy as the benchmark. */
+/** A squad's table: its members' season points, with our model as the benchmark. */
 export default function SquadPage({
   params,
   searchParams,

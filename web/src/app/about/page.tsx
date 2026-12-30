@@ -19,19 +19,19 @@ const FAQ = [
   },
   {
     q: "Where do the NPFL predictions come from?",
-    a: "From the Ballboy, a model that reads every NPFL result since the 2021/22 season and updates its chances after each match.",
+    a: "From our model, which reads every NPFL result since the 2021/22 season and updates its chances after each match.",
   },
   {
     q: "How do I play Call It?",
-    a: "Pick Home, Draw or Away for each NPFL match before kick-off. You can change a pick until the match kicks off. The Ballboy plays too, under the same rules, and the leaderboard shows who called the results better.",
+    a: "Pick Home, Draw or Away for each NPFL match before kick-off. You can change a pick until the match kicks off. Our model plays too, under the same rules, and the leaderboard shows who called the results better.",
   },
   {
     q: "How are points scored?",
-    a: "A correct pick earns more points the less likely the Ballboy thought it was: 1 divided by the Ballboy's chance of that result, rounded, from 1 to 10. An exact score earns 3 more. A wrong pick, or no pick, earns 0.",
+    a: "A correct pick earns more points the less likely our model thought it was: 1 divided by our model's chance of that result, rounded, from 1 to 10. An exact score earns 3 more. A wrong pick, or no pick, earns 0.",
   },
   {
     q: "What do I get for playing?",
-    a: `Recognition, all season. Levels that rise with every point and never go down, a Called It each time you get a result the Ballboy thought unlikely, a picking run for every matchday in a row, a fresh matchday table every week, and a Founding Fan mark for the first ${FOUNDING_FANS} players. The best of each matchday go on the Matchday Honours card.`,
+    a: `Recognition, all season. Levels that rise with every point and never go down, a Called It each time you get a result our model thought unlikely, a picking run for every matchday in a row, a fresh matchday table every week, and a Founding Fan mark for the first ${FOUNDING_FANS} players. The best of each matchday go on the Matchday Honours card.`,
   },
   {
     q: `Is ${SITE_NAME} free?`,
@@ -52,8 +52,8 @@ export default function AboutPage() {
             and an away win, and the most likely scores.
           </p>
           <p>
-            The numbers come from The Ballboy. It reads every NPFL result and updates its chances
-            after each one. Your job: call the results. The Ballboy&apos;s score is there to measure
+            The numbers come from our model. It reads every NPFL result and updates its chances
+            after each one. Your job: call the results. Our model&apos;s score is there to measure
             yourself against.
           </p>
         </div>
@@ -63,12 +63,12 @@ export default function AboutPage() {
         <div className="grid gap-3">
           <p>
             Pick Home, Draw or Away for each match before kick-off. You can change a pick until that
-            match kicks off. The Ballboy plays too, under the same rules.
+            match kicks off. Our model plays too, under the same rules.
           </p>
           <Card className="grid gap-2 text-sm">
             <p>
               <span className="font-medium">A correct pick</span> earns more points the less likely
-              the Ballboy thought it was: points = 1 ÷ the Ballboy&apos;s chance of that result,
+              our model thought it was: points = 1 ÷ our model&apos;s chance of that result,
               rounded, from 1 to 10.
             </p>
             <p>
@@ -97,7 +97,7 @@ export default function AboutPage() {
           </p>
           <p>
             <span className="font-medium">Called It.</span> A right pick worth {CALLED_IT_POINTS}{" "}
-            points or more is a result the Ballboy gave under a 30% chance. Each one is counted, and
+            points or more is a result our model gave under a 30% chance. Each one is counted, and
             the matchday&apos;s go on the Matchday Honours card.
           </p>
           <p>

@@ -975,3 +975,9 @@ what was decided and why. Newest stage at the bottom.
        everywhere, navy text on each.
      - **News cards** keep their category picture when there is one, with
        the same pitch lines on top; without one, navy and lines alone.
+164. **"Our model", not "The Ballboy"** (owner's call, replacing 136): the
+     name was too close to the brand and the site. Every page, image, caption
+     and email now says "our model", and its leaderboard row reads "Our
+     model". Decision 140 stands: fan pages still hide its workings. The
+     stored profile, the `is_ballboy` column and code names keep the old
+     name, so no data changes.

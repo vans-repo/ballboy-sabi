@@ -199,7 +199,7 @@ approves expires after 24 hours. Caption wording lives in
 
 The game is now called **Call It**. Guests can pick without an account
 (their picks stay in the browser and are saved when they sign up or log
-in). New visitors see a home banner with the Ballboy's live record, and
+in). New visitors see a home banner with our model's live record, and
 there's a "Challenge a friend" button after picking.
 
 Players are recognised all season (`web/src/config/recognition.ts`):

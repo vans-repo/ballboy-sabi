@@ -58,7 +58,7 @@ async function Share({ params }: { params: Promise<Params> }) {
           exact
         </p>
         {card.ballboy && (
-          <p className="text-muted-foreground">The Ballboy scored {card.ballboy.points}.</p>
+          <p className="text-muted-foreground">Our model scored {card.ballboy.points}.</p>
         )}
       </Card>
       <p className="mt-6">

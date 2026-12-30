@@ -61,12 +61,12 @@ async function matchTitle(id: string): Promise<Metadata | null> {
   if (hasResult(m))
     return {
       title: `${home} ${m.homeGoals}–${m.awayGoals} ${away}: result`,
-      description: `${home} ${m.homeGoals}–${m.awayGoals} ${away} (${where}). The result, the Ballboy's prediction before kick-off, and every past meeting.`,
+      description: `${home} ${m.homeGoals}–${m.awayGoals} ${away} (${where}). The result, our model's prediction before kick-off, and every past meeting.`,
       alternates: { canonical },
     };
   const p = (await getLatestPredictions())[m.id];
   const chances = p
-    ? ` The Ballboy gives ${home} ${pct(p.p_home)}, a draw ${pct(p.p_draw)} and ${away} ${pct(p.p_away)}.`
+    ? ` Our model gives ${home} ${pct(p.p_home)}, a draw ${pct(p.p_draw)} and ${away} ${pct(p.p_away)}.`
     : "";
   return {
     title: `${home} vs ${away} prediction`,
@@ -261,7 +261,7 @@ async function MatchDetail({ id }: { id: string }) {
                 {played && outcome && (
                   <p className="mt-3 flex items-center justify-center gap-2 text-sm">
                     <RightWrong right={likeliest(p) === outcome} />
-                    The Ballboy rated{" "}
+                    Our model rated{" "}
                     {outcome === "draw"
                       ? "a draw"
                       : outcome === "home"

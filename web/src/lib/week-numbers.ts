@@ -50,7 +50,7 @@ export async function weekNumbers(): Promise<WeekNumbers | null> {
       ? { match: big, home: team(big.homeId), away: team(big.awayId), margin: margin(big) }
       : null;
 
-  // The result the Ballboy gave the lowest chance, if it was under a third.
+  // The result our model gave the lowest chance, if it was under a third.
   const chanceOf = (m: Match) => {
     const p = frozen[m.id];
     const o = outcomeOf(m);

@@ -69,7 +69,7 @@ Use the words fans type, early in titles and first sentences.
   characters. The site adds "· Ballboy Sabi".
 - **Descriptions.** Each page's description is one plain sentence of 155
   characters or fewer that answers the page's question. For example, a match
-  page gives the Ballboy's percentages.
+  page gives our model's percentages.
 - **Headings.** Each page has one `<h1>` that names what the page is.
 - **Canonical links and structured data are automatic.**
   - Pages use `web/src/lib/seo.tsx`.

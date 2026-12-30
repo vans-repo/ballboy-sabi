@@ -23,7 +23,7 @@ import { formatDay, formatKickoffTime } from "@/lib/format";
  * Match card images for X and Instagram (step 1 of the automation plan).
  *
  *   preview           before kick-off: the chances bar and the most likely result
- *   result            after the match: the score, what the Ballboy said, Called it / Missed it
+ *   result            after the match: the score, what our model said, Called it / Missed it
  *   matchday-summary  "6 of 9 called" for a matchday, plus its top fan
  *   matchday-honours  the matchday's top fans and everyone who made a Called It
  *
@@ -157,7 +157,7 @@ function MatchCardImage({ d, f, crests }: { d: MatchCard; f: Frame; crests: Cres
       goals={played ? [m.homeGoals!, m.awayGoals!] : null}
       line={
         played
-          ? `The Ballboy said: ${outcomeText(o, d)} (${said}%)`
+          ? `Our model said: ${outcomeText(o, d)} (${said}%)`
           : `Most likely: ${outcomeText(o, d)}${top ? `, ${top.home}–${top.away}` : ""}`
       }
       called={played ? o === outcomeOf(m) : undefined}
@@ -172,7 +172,7 @@ function SummaryImage({ d, f }: { d: SummaryCard; f: Frame }) {
       f={f}
       label={`MATCHDAY ${d.md}`}
       big={`${d.right}/${d.total}`}
-      caption={["RESULTS THE", "BALLBOY CALLED"]}
+      caption={["RESULTS OUR", "MODEL CALLED"]}
       rows={d.results.map((r) => ({
         left: r.home.name,
         mid: `${r.hg}–${r.ag}`,
@@ -180,7 +180,7 @@ function SummaryImage({ d, f }: { d: SummaryCard; f: Frame }) {
         mark: r.called ? "called" : "missed",
       }))}
       extra={d.topFan ? `Top fan: ${d.topFan.name}, ${d.topFan.points} pts` : undefined}
-      ask="CAN YOU BEAT THE BALLBOY?"
+      ask="CAN YOU BEAT OUR MODEL?"
     />
   );
 }
@@ -202,11 +202,11 @@ function HonoursImage({ d, f }: { d: HonoursCard; f: Frame }) {
       points={first.points}
       sub={`TOP OF MATCHDAY ${d.md}`}
       list={rest.map((r) => ({ left: `${r.rank}. ${r.name}`, right: `${r.points} pts` }))}
-      chipsTitle={chips.length ? "CALLED IT: RIGHT WHEN THE BALLBOY GAVE IT UNDER 30%" : undefined}
+      chipsTitle={chips.length ? "CALLED IT: RIGHT WHEN OUR MODEL GAVE IT UNDER 30%" : undefined}
       chips={chips.length ? chips : undefined}
       note={
         d.ballboy !== null
-          ? `Every matchday starts at zero. The Ballboy scored ${d.ballboy}.`
+          ? `Every matchday starts at zero. Our model scored ${d.ballboy}.`
           : "Every matchday starts at zero."
       }
       ask="CALL THE NEXT MATCHDAY"
