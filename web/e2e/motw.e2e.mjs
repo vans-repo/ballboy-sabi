@@ -356,7 +356,7 @@ try {
   await page.goto(`${BASE}/fixtures`);
   check("Crest shows on the site", (await page.locator(`img[src="${crest}"]`).count()) > 0);
   const poster = await fetch(`${BASE}/motw/md${md}/poster`);
-  check("Share images still render with a crest set (colours only)", poster.status === 200);
+  check("Share images still render when a crest can't be fetched (the tile shows the code)", poster.status === 200);
 
   await page.goto(`${BASE}/admin/teams`);
   await page.getByRole("button", { name: "Hide all crests" }).click();

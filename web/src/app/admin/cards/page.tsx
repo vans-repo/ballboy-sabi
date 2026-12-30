@@ -9,7 +9,7 @@ import {
   isMatchdayCard,
   type Format,
 } from "@/lib/match-cards";
-import { cardHalves } from "@/lib/team-colours";
+import { CLASH_DISTANCE, colourDistance } from "@/lib/team-colours";
 
 const LABEL = {
   preview: "Preview",
@@ -39,14 +39,17 @@ export default async function AdminCardsPage() {
       {rows.map(({ type, id, d }) => {
         if (!d) return null;
         const title = isMatchdayCard(d) ? `Matchday ${d.md}` : `${d.home.name} v ${d.away.name}`;
-        const clash = !isMatchdayCard(d) ? cardHalves(d.home, d.away).away.clash : null;
+        // Same rule as the crest tiles: too-close main colours put the away club in its second colour.
+        const clash =
+          !isMatchdayCard(d) &&
+          colourDistance(d.home.primary_colour, d.away.primary_colour) < CLASH_DISTANCE;
         const v = cardVersion(d);
         return (
           <Section key={`${type}-${id}`} title={`${LABEL[type]}: ${title}`}>
             {clash && (
               <p className="mb-2 text-sm text-muted-foreground">
-                Colour clash: {!isMatchdayCard(d) && ctx.teams.get(d.away.id)?.name}{" "}
-                {clash === "secondary" ? "uses its second colour" : "uses navy"} on this card.
+                Colour clash: {!isMatchdayCard(d) && ctx.teams.get(d.away.id)?.name} uses its second
+                colour on this card.
               </p>
             )}
             <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
